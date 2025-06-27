@@ -15,7 +15,6 @@ from functions.filters_functions import (
     filter_set_card_info,
 )
 from buttons.inline_buttons import InlineButtons, InlineButtonsData
-from settings import strings
 from settings.strings import (
     SELECT,
     ENTER_NUMBER,

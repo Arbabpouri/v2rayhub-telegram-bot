@@ -9,3 +9,5 @@ from .send_message_settings import *
 from .start_menu_handlers import *
 from .deposit_handlers import *
 from .users_settings_handlers import *
+from .v2ray_managment_handlers import *
+from .v2ray_service_handlers import *

@@ -36,6 +36,7 @@ class InlineButtonsData:
     CHANGE_START_MENU_TEXT = b"CHANGE_START_MENU_TEXT"
     CHANGE_MESSAGE_TO_SUPPORT_TEXT = b"CHANGE_MESSAGE_TO_SUPPORT_TEXT"
     CHANGE_CARD_INFO = b"CHANGE_CARD_INFO"
+    V2RAY_MANAGMENT = b"V2RAY_MANAGMENT"
     JOINED_IN_CHANNEL = b"JOINED_IN_CHANNEL_"
     BACK_TO_ADMIN = b"BACK_TO_ADMIN"
     BACK_TO_ADMIN_SETTING = b"BACK_TO_ADMIN_SETTING"
@@ -84,10 +85,11 @@ class InlineButtonString:
     CHANGE_START_MENU_TEXT = "⚙️| تغییر متن شروع"
     CHANGE_CARD_INFO = "⚙️| تغییر اطلاعات کارت"
     CHANGE_MESSAGE_TO_SUPPORT_TEXT = "⚙️| تغییر متن پشتیبانی"
+    V2RAY_MANAGMENT = "⚡|مدیریت V2Ray|⚡"
     JOINED_IN_CHANNEL = "تایید عضویت ✅"
     I_UNDERSTAND = "⁉ متوجه شدم"
     BACK = "📍 | بازگشت"
-    ACC = "✔ تایید"
+    ACC = "✅ تایید"
     REJECT = "❌ رد"
 
 
@@ -178,6 +180,9 @@ class InlineButtons:
         (
             Button.inline(text=InlineButtonString.SEND_PANEL, data=InlineButtonsData.SEND_PANEL),
             Button.inline(text=InlineButtonString.CHANNEL_PANEL, data=InlineButtonsData.CHANNEL_PANEL)
+        ),
+        (
+            Button.inline(text=InlineButtonString.V2RAY_MANAGMENT, data=InlineButtonsData.V2RAY_MANAGMENT),
         ),
         (
             Button.inline(text=InlineButtonString.CHANGE_CONFIGS, data=InlineButtonsData.CHANGE_CONFIGS),
@@ -283,6 +288,14 @@ class InlineButtons:
         
     )
 
+
+    V2RAY_MANAGMENT = (
+        
+        (
+            back_to(back_to=BackToEnum.ADMIN_PANEL),
+        ),
+    )
+    
 
     CANCEL_ADMIN = (
         Button.inline(text=InlineButtonString.BACK, data=InlineButtonsData.CANCEL_ADMIN),
