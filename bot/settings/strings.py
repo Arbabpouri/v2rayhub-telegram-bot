@@ -2,6 +2,7 @@ from typing import Iterable
 from models.channel_model import ChannelModel
 from models.deposit_model import DepositModel
 from models.user_model import UserModel
+from models.v2ray_models import V2rayPlansModel
 from settings.config import BOT_USERNAME, ConfigVariableChangable
 
 class DepositModel(): ...
@@ -127,6 +128,16 @@ def factor_status_to_user(factor_id: str, is_accept: bool) -> str:
     return f"📌 فاکتور ارسالی شما با شناسه __{factor_id}__ توسط ادمین {'✔ تایید' if is_accept else '❌ رد'} شد"
 
 
+def plan_added(plan: V2rayPlansModel) -> str:
+    return (
+        "💥 Plan Added\n\n"
+        
+        f"**🆔 Plan ID :** __{plan.plan_id}__\n"
+        f"**💯 Volume :** __{plan.plan_volume:,}__ Mb\n"
+        f"**🔹 Deadline :** __{plan.plan_deadline}__ Day\n"
+        f"**💲 Price :** __{plan.plan_price:,}__ IRT"
+    )
+
 # endregion
 
 # region variable
@@ -169,6 +180,7 @@ SEND_AMOUNT = "⚡ عالیه حالا مقداری که میخوای رو وا�
 ENTER_VOLUME = "⚠ مقدار حجم را وارد کنید"
 ENTER_DEADLINE = "💢 تعداد روز برای انقضا را وارد کنید"
 ENTER_LIMIT = "⌛ محدودیت استفاده را وارد کنید **به صورت تعداد روز**"
+ENTER_PRICE = "💲 قیمت را وارد کنید : "
 
 # endregion
 

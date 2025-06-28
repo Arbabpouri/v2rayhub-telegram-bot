@@ -46,6 +46,10 @@ class Parts:
     CHANGE_INBOUND_TEST_V2RAY = 31
     CHANGE_DEADLINE_TEST_V2RAY = 32
     CHANGE_LIMIT_TEST_V2RAY = 33
+    ADD_V2RAY_PLAN_GET_VOLUME = 34
+    ADD_V2RAY_PLAN_GET_DEADLINE = 35
+    ADD_V2RAY_PLAN_GET_PRICE = 36
+     
     
     
 
@@ -56,17 +60,30 @@ class UserStep(BaseModel):
     step: int
     user_geted: int | None = None
     number_geted: int | float | None = None
+    v2ray_volume: int | None = None
+    v2ray_deadline: int | None = None
+    v2ray_price: float | int | None = None
 
 
-def set_step(user_id: int, step: int, user_geted: int | None = None, number_geted: int | float | None = None) -> None:
+def set_step(
+    user_id: int, 
+    step: int, 
+    user_geted: int | None = None, 
+    number_geted: int | float | None = None,
+    v2ray_volume: int | None = None,
+    v2ray_deadline: int | None = None,
+    v2ray_price: float | int | None = None,
+    ) -> None:
+    
     data = {
         'step': step,
     }
-    if user_geted:
-        data['user_geted'] = user_geted
     
-    if number_geted:
-        data['number_geted'] = number_geted
+    if user_geted: data['user_geted'] = user_geted
+    if number_geted: data['number_geted'] = number_geted
+    if v2ray_volume: data['v2ray_volume'] = v2ray_volume
+    if v2ray_deadline: data['v2ray_deadline'] = v2ray_deadline
+    if v2ray_price: data['v2ray_price'] = v2ray_price
 
     redis_client.hset(user_id, mapping=data)
 

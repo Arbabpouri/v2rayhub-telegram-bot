@@ -1,6 +1,8 @@
 from telethon import Button
+from typing import Iterable
 from enum import IntEnum
 from models import ChannelModel
+from models.v2ray_models import V2rayPlansModel
 
 
 # All Inline Button Data
@@ -49,9 +51,16 @@ class InlineButtonsData:
     CANCEL_ADMIN = b"CANCEL_ADMIN"
     CANCEL_USER = b"CANCEL_USER"
     MESSAGE_TO_SUPPORT_CONFIRM_RULES = b"MESSAGE_TO_SUPPORT_CONFIRM_RULES"
+    V2RAY_PLANS_SETTING = b"V2RAY_PLANS_SETTING"
+    V2RAY_PLANS_SHOW_DELETE = b"V2RAY_PLANS_SHOW_DELETE"
+    ADD_V2RAY_PLAN = b"ADD_V2RAY_PLAN"
+    DELETE_V2RAY_PLAN = b"DELETE_V2RAY_PLAN_"
     ACC_FACTOR = b"ACC_FACTOR_"
     REJECT_FACTOR = b"REJECT_FACTOR_"
+    SHOW_V2RAY_PLANS = b"SHOW_V2RAY_PLANS_"
     
+    show_v2ray_plans = lambda plan_id: f"{InlineButtonsData.SHOW_V2RAY_PLANS.decode()}{plan_id}".encode()
+    delete_v2ray_plan = lambda plan_id: f"{InlineButtonsData.DELETE_V2RAY_PLAN.decode()}{plan_id}".encode()
     acc_factor = lambda factor_id: f"{InlineButtonsData.ACC_FACTOR.decode()}{factor_id}".encode()
     reject_factor = lambda factor_id: f"{InlineButtonsData.REJECT_FACTOR.decode()}{factor_id}".encode()
     delete_channel = lambda channel_id: f"{InlineButtonsData.DELETE_CHANNEL.decode()}{channel_id}".encode()
@@ -101,6 +110,15 @@ class InlineButtonString:
     BACK = "📍 | بازگشت"
     ACC = "✅ تایید"
     REJECT = "❌ رد"
+    PLANS_SETTING = "📌 | تنظیمات سرویس ها"
+    ADD_PLAN = "➕ | افزودن پلن V2Ray"
+    PLANS_SHOW_DELETE = "⚠ | نمایش و حذف سرویس ها"
+    DELETE_PLAN = "❌ | حذف پلن"
+    
+    
+    @staticmethod
+    def show_plan(volume: int, deadline: int, price: float) -> str:
+        return f"🔆|{volume:,}Mb|{deadline}D|{price:,}T"
 
 
 # all backs enum, using for InlineButtons.back_to
@@ -109,14 +127,14 @@ class BackToEnum(IntEnum):
     ADMIN_SETTING = 1
     BOT_SETTINGS_PANEL = 2
     V2RAY_MANAGMENT_PANEL = 3
+    V2RAY_PLANS_SETTING = 4
     
 
 # All Inline Button
 class InlineButtons:
     
-    
     @staticmethod
-    async def channels_panel(channels: list[ChannelModel]):
+    async def channels_panel(channels: Iterable[ChannelModel]):
         
         buttons = []
         
@@ -168,6 +186,10 @@ class InlineButtons:
                 text = InlineButtonString.BACK
                 data = InlineButtonsData.V2RAY_MANAGMENT
             
+            case BackToEnum.V2RAY_PLANS_SETTING:
+                text = InlineButtonString.BACK
+                data = InlineButtonsData.V2RAY_PLANS_SETTING
+            
             case _:
                 text = InlineButtonString.BACK
                 data = None
@@ -182,6 +204,30 @@ class InlineButtons:
             Button.inline(text=InlineButtonString.ACC, data=InlineButtonsData.acc_factor(factor_id)),
             Button.inline(text=InlineButtonString.REJECT, data=InlineButtonsData.reject_factor(factor_id)),
         )
+
+
+    @staticmethod
+    def show_delete_v2ray_plans(plans: Iterable[V2rayPlansModel]):
+        
+        buttons = []
+        
+        for plan in plans:
+            buttons.append(
+                (
+                    Button.inline(
+                        text=InlineButtonString.show_plan(volume=plan.plan_volume,deadline=plan.plan_deadline, price=plan.plan_price),
+                        data=InlineButtonsData.show_v2ray_plans(plan_id=plan.id)
+                    ),
+                    Button.inline(text=InlineButtonString.DELETE_PLAN, data=InlineButtonsData.delete_v2ray_plan(plan.id)),
+                )
+            )
+        
+        buttons.append(
+            (
+                InlineButtons.back_to(BackToEnum.V2RAY_PLANS_SETTING),
+            )
+        )
+        return buttons
 
 
     ADMIN_PANEL = (
@@ -309,7 +355,23 @@ class InlineButtons:
             Button.inline(text=InlineButtonString.TEST_V2RAY_SETTING, data=InlineButtonsData.TEST_V2RAY_SETTING),
         ),
         (
+            Button.inline(text=InlineButtonString.PLANS_SETTING, data=InlineButtonsData.V2RAY_PLANS_SETTING),
+        ),
+        (
             back_to(back_to=BackToEnum.ADMIN_PANEL),
+        ),
+    )
+    
+    
+    V2RAY_PLANS_SETTING = (
+        (
+            Button.inline(text=InlineButtonString.ADD_PLAN, data=InlineButtonsData.ADD_V2RAY_PLAN),
+        ),
+        (
+            Button.inline(text=InlineButtonString.PLANS_SHOW_DELETE, data=InlineButtonsData.V2RAY_PLANS_SHOW_DELETE),
+        ),
+        (
+            back_to(back_to=BackToEnum.V2RAY_MANAGMENT_PANEL),
         ),
     )
     
