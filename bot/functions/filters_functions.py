@@ -269,4 +269,35 @@ async def filter_reject_factor(event) -> bool:
         await user_is_admin(event.sender_id)
     )
 
+async def filter_set_test_v2ray_volume(event) -> bool:
+    if not event.is_private:
+        return False
+    user_step = get_user_step(event.sender_id)
+    return (
+        user_step and
+        user_step.step == Parts.CHANGE_VOLUME_TEST_V2RAY and 
+        await user_is_admin(event.sender_id)
+    )
+
+async def filter_set_test_v2ray_deadline(event) -> bool:
+    if not event.is_private:
+        return False
+    user_step = get_user_step(event.sender_id)
+    return (
+        user_step and
+        user_step.step == Parts.CHANGE_DEADLINE_TEST_V2RAY and 
+        await user_is_admin(event.sender_id)
+    )
+    
+async def filter_set_test_v2ray_limit(event) -> bool:
+    if not event.is_private:
+        return False
+    user_step = get_user_step(event.sender_id)
+    return (
+        user_step and
+        user_step.step == Parts.CHANGE_LIMIT_TEST_V2RAY and 
+        await user_is_admin(event.sender_id)
+    )
+
+
 # endregion

@@ -1,7 +1,7 @@
 # coded with Love by Mohammad Mahdi Arbabpouri
 
 
-SESSION_NAME = "BaseTelegramBot"
+SESSION_NAME = "v2rayhub"
 API_ID = 123
 API_HASH = ""
 BOT_TOKEN = ""
@@ -21,3 +21,8 @@ class ConfigVariableChangable:
         "6037-9999-9999-9999\n"
         "مجموعه مدرن یار"
     )
+    TEST_V2RAY_VOLUME = 300  # Mb
+    TEST_V2RAY_DEADLINE = 1 # Day
+    TEST_V2RAY_LIMIT = 3 # Day
+    TEST_V2RAY_INBOUND = "vless tcp"
+    

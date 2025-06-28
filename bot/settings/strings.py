@@ -166,6 +166,10 @@ NUMBER_FOR_DEPOSIT_CARD = "💳 مقداری که میخواهید شارژ کن
 FACTOR_FOR_DEPOSIT_CARD = f"📸💳 لطفا مبلغ ذکر شده را به شماره کارت زیر ارسال کرده, سپس **اسکرین شات** واریزی را برای ما ارسال کنید\n\n{ConfigVariableChangable.CARD_INFO}\n"
 FACTOR_NOT_FOUND = "❌ این فاکتور در لیست فاکتور های ذخیره شده وجود ندارد"
 SEND_AMOUNT = "⚡ عالیه حالا مقداری که میخوای رو وارد کن"
+ENTER_VOLUME = "⚠ مقدار حجم را وارد کنید"
+ENTER_DEADLINE = "💢 تعداد روز برای انقضا را وارد کنید"
+ENTER_LIMIT = "⌛ محدودیت استفاده را وارد کنید **به صورت تعداد روز**"
+
 # endregion
 
 

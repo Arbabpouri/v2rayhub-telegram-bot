@@ -14,3 +14,7 @@ class ConfigsModel(Base):
     rules_text: Mapped[str] = mapped_column(Text(TEXT_LONG), default=StringsVariableChangable.RULES)
     entry_prize: Mapped[int] = mapped_column(Integer, default=ConfigVariableChangable.ENTRY_PRIZE)
     referral_bonus: Mapped[int] = mapped_column(Integer, default=ConfigVariableChangable.REFERRAL_BONUS)
+    test_v2ray_deadline: Mapped[int] = mapped_column(Integer, default=ConfigVariableChangable.TEST_V2RAY_DEADLINE)
+    test_v2ray_limit: Mapped[int] = mapped_column(Integer, default=ConfigVariableChangable.TEST_V2RAY_LIMIT)
+    test_v2ray_volume: Mapped[int] = mapped_column(Integer, default=ConfigVariableChangable.TEST_V2RAY_VOLUME)
+    test_v2ray_inbound: Mapped[str] = mapped_column(String(300), default=ConfigVariableChangable.TEST_V2RAY_INBOUND)

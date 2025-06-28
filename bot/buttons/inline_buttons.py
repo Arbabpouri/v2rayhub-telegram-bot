@@ -36,11 +36,16 @@ class InlineButtonsData:
     CHANGE_START_MENU_TEXT = b"CHANGE_START_MENU_TEXT"
     CHANGE_MESSAGE_TO_SUPPORT_TEXT = b"CHANGE_MESSAGE_TO_SUPPORT_TEXT"
     CHANGE_CARD_INFO = b"CHANGE_CARD_INFO"
+    CHANGE_TEST_V2RAY_VOLUME = b"CHANGE_TEST_V2RAY_VOLUME"
+    CHANGE_TEST_V2RAY_INBOUND = b"CHANGE_TEST_V2RAY_INBOUND"
+    CHANGE_TEST_V2RAY_DEADLINE = b"CHANGE_TEST_V2RAY_DEADLINE"
+    CHANGE_TEST_V2RAY_LIMIT = b"CHANGE_TEST_V2RAY_LIMIT"
     V2RAY_MANAGMENT = b"V2RAY_MANAGMENT"
     JOINED_IN_CHANNEL = b"JOINED_IN_CHANNEL_"
     BACK_TO_ADMIN = b"BACK_TO_ADMIN"
     BACK_TO_ADMIN_SETTING = b"BACK_TO_ADMIN_SETTING"
     BACK_TO_CONFIGS_SETTING = b"BACK_TO_CONFIGS_SETTING"
+    TEST_V2RAY_SETTING = b"TEST_V2RAY_SETTING"
     CANCEL_ADMIN = b"CANCEL_ADMIN"
     CANCEL_USER = b"CANCEL_USER"
     MESSAGE_TO_SUPPORT_CONFIRM_RULES = b"MESSAGE_TO_SUPPORT_CONFIRM_RULES"
@@ -85,6 +90,11 @@ class InlineButtonString:
     CHANGE_START_MENU_TEXT = "⚙️| تغییر متن شروع"
     CHANGE_CARD_INFO = "⚙️| تغییر اطلاعات کارت"
     CHANGE_MESSAGE_TO_SUPPORT_TEXT = "⚙️| تغییر متن پشتیبانی"
+    CHANGE_INBOUND = "⚙️| تغییر اینباند"
+    CHANGE_VLUME = "⚙️| تغییر حجم"
+    CHANGE_DEADLINE = "⚙️| تغییر مهلت"
+    CHANGE_LIMIT = "⚙️| تغییر محدودیت"
+    TEST_V2RAY_SETTING = "📌 | تنظیمات کانفیگ تست"
     V2RAY_MANAGMENT = "⚡|مدیریت V2Ray|⚡"
     JOINED_IN_CHANNEL = "تایید عضویت ✅"
     I_UNDERSTAND = "⁉ متوجه شدم"
@@ -98,6 +108,7 @@ class BackToEnum(IntEnum):
     ADMIN_PANEL = 0
     ADMIN_SETTING = 1
     BOT_SETTINGS_PANEL = 2
+    V2RAY_MANAGMENT_PANEL = 3
     
 
 # All Inline Button
@@ -152,6 +163,10 @@ class InlineButtons:
             case BackToEnum.BOT_SETTINGS_PANEL:
                 text = InlineButtonString.BACK
                 data = InlineButtonsData.BACK_TO_CONFIGS_SETTING
+            
+            case BackToEnum.V2RAY_MANAGMENT_PANEL:
+                text = InlineButtonString.BACK
+                data = InlineButtonsData.V2RAY_MANAGMENT
             
             case _:
                 text = InlineButtonString.BACK
@@ -290,9 +305,26 @@ class InlineButtons:
 
 
     V2RAY_MANAGMENT = (
-        
+        (
+            Button.inline(text=InlineButtonString.TEST_V2RAY_SETTING, data=InlineButtonsData.TEST_V2RAY_SETTING),
+        ),
         (
             back_to(back_to=BackToEnum.ADMIN_PANEL),
+        ),
+    )
+    
+    
+    TEST_V2RAY_SETTING = (
+        (
+            Button.inline(text=InlineButtonString.CHANGE_VLUME, data=InlineButtonsData.CHANGE_TEST_V2RAY_VOLUME),
+            Button.inline(text=InlineButtonString.CHANGE_INBOUND, data=InlineButtonsData.CHANGE_TEST_V2RAY_INBOUND),
+        ),
+        (
+            Button.inline(text=InlineButtonString.CHANGE_DEADLINE, data=InlineButtonsData.CHANGE_TEST_V2RAY_DEADLINE),
+            Button.inline(text=InlineButtonString.CHANGE_LIMIT, data=InlineButtonsData.CHANGE_TEST_V2RAY_LIMIT),
+        ),
+        (
+            back_to(back_to=BackToEnum.V2RAY_MANAGMENT_PANEL),
         ),
     )
     

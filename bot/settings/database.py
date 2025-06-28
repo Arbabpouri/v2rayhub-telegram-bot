@@ -42,4 +42,8 @@ def default_data() -> None:
         ConfigVariableChangable.ENTRY_PRIZE = configs.entry_prize
         ConfigVariableChangable.REFERRAL_BONUS = configs.referral_bonus
         ConfigVariableChangable.SUPPORT_CHANNEL_URL = configs.support_channel_url
+        ConfigVariableChangable.TEST_V2RAY_VOLUME = configs.test_v2ray_volume
+        ConfigVariableChangable.TEST_V2RAY_DEADLINE = configs.test_v2ray_deadline
+        ConfigVariableChangable.TEST_V2RAY_LIMIT = configs.test_v2ray_limit
+        ConfigVariableChangable.TEST_V2RAY_INBOUND = configs.test_v2ray_inbound
             
