@@ -114,12 +114,17 @@ class InlineButtonString:
     ADD_PLAN = "➕ | افزودن پلن V2Ray"
     PLANS_SHOW_DELETE = "⚠ | نمایش و حذف سرویس ها"
     DELETE_PLAN = "❌ | حذف پلن"
+    UNLIMITED = "🔥 بدون محدودیت (نامحدود)"
     
     
     @staticmethod
-    def show_plan(volume: int, deadline: int, price: float) -> str:
-        return f"🔆|{volume:,}Mb|{deadline}D|{price:,}T"
-
+    def show_plan(plan: V2rayPlansModel) -> str:
+        text = "✈|"
+        text += f"{plan.plan_volume} گیگ|" if plan.plan_volume else "نامحدود|"
+        text += f"{plan.plan_user_limit} کاربره|" if plan.plan_user_limit else "بدون محدودیت|"
+        text += f"{plan.plan_deadline} روزه|{plan.plan_price:,} تومان"
+        return text
+            
 
 # all backs enum, using for InlineButtons.back_to
 class BackToEnum(IntEnum):
@@ -214,10 +219,7 @@ class InlineButtons:
         for plan in plans:
             buttons.append(
                 (
-                    Button.inline(
-                        text=InlineButtonString.show_plan(volume=plan.plan_volume,deadline=plan.plan_deadline, price=plan.plan_price),
-                        data=InlineButtonsData.show_v2ray_plans(plan_id=plan.id)
-                    ),
+                    Button.inline(text=InlineButtonString.show_plan(plan=plan), data=InlineButtonsData.show_v2ray_plans(plan_id=plan.id)),
                     Button.inline(text=InlineButtonString.DELETE_PLAN, data=InlineButtonsData.delete_v2ray_plan(plan.id)),
                 )
             )

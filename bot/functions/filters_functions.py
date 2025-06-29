@@ -318,6 +318,16 @@ async def filter_add_v2ray_plan_get_deadline(event) -> bool:
         await user_is_admin(event.sender_id)
     )
 
+async def filter_add_v2ray_plan_get_user_limit(event) -> bool:
+    if not event.is_private:
+        return False
+    user_step = get_user_step(event.sender_id)
+    return (
+        user_step and
+        user_step.step == Parts.ADD_V2RAY_PLAN_GET_USER_LIMIT and 
+        await user_is_admin(event.sender_id)
+    )
+
 async def filter_add_v2ray_plan_get_price(event) -> bool:
     if not event.is_private:
         return False
@@ -337,8 +347,8 @@ async def filter_delete_v2ray_plan(event) -> bool:
 async def filter_show_v2ray_plan(event) -> bool:
     
     return (
-        await filter_admin_move(event) and
-        str(event.data.decode()).startswith(InlineButtonsData.SHOW_V2RAY_PLANS.decode())
+        str(event.data.decode()).startswith(InlineButtonsData.SHOW_V2RAY_PLANS.decode()) and
+        await user_is_admin(event)                               
     )
 
 # endregion

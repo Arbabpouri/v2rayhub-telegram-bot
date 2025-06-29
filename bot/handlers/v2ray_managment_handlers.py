@@ -13,12 +13,24 @@ from functions.filters_functions import (
     filter_add_v2ray_plan_get_price,
     filter_delete_v2ray_plan,
     filter_show_v2ray_plan,
+    filter_add_v2ray_plan_get_user_limit,
 )
 from functions.step_functions import set_step, delete_step, get_user_step, Parts
 from settings.client import client
 from settings.database import SessionLocal, ConfigsModel, V2rayPlansModel
-from settings.strings import SELECT, ENTER_DEADLINE, ENTER_LIMIT, ENTER_VOLUME, UPDATED, ERROR, ENTER_PRICE, plan_added
 from settings.config import ConfigVariableChangable
+from settings.strings import (
+    ENTER_DEADLINE,
+    ENTER_LIMIT,
+    ENTER_VOLUME, 
+    ENTER_PRICE,
+    ENTER_USER_LIMIT,
+    SELECT,
+    UPDATED,
+    ERROR,
+    SELECT_PLAN,
+    plan_added, 
+)
 
 # endregion
 
@@ -126,7 +138,6 @@ async def add_v2ray_plan(event: CallbackQuery.Event) -> None:
         raise StopPropagation
 
 
-
 # CallbackQuery handler, show-delete panel v2ray plans
 @client.on(event=CallbackQuery(data=InlineButtonsData.V2RAY_PLANS_SHOW_DELETE, func=filter_admin_move))
 async def v2ray_plans_show_delete_panel(event: CallbackQuery.Event) -> None:
@@ -135,7 +146,7 @@ async def v2ray_plans_show_delete_panel(event: CallbackQuery.Event) -> None:
         with SessionLocal() as session:
             
             plans = session.query(V2rayPlansModel).all()
-            await event.edit(SELECT, buttons=InlineButtons.show_delete_v2ray_plans(plans=plans))
+            await event.edit(SELECT_PLAN, buttons=InlineButtons.show_delete_v2ray_plans(plans=plans))
         
     finally:
         raise StopPropagation
@@ -167,7 +178,6 @@ async def v2ray_plans_delete(event: CallbackQuery.Event) -> None:
         raise StopPropagation
 
 
-
 # CallbackQuery handler, show v2ray plans
 @client.on(event=CallbackQuery(func=filter_show_v2ray_plan))
 async def v2ray_plans_show(event: CallbackQuery.Event) -> None:
@@ -183,7 +193,7 @@ async def v2ray_plans_show(event: CallbackQuery.Event) -> None:
                 await event.edit(UPDATED, buttons=InlineButtons.V2RAY_MANAGMENT)
                 raise StopPropagation
             
-            await event.answer(InlineButtonString.show_plan(volume=plan.plan_volume, deadline=plan.plan_deadline, price=plan.plan_price), alert=True)
+            await event.answer(InlineButtonString.show_plan(plan=plan), alert=True)
     
     except Exception as e:
         await event.answer(ERROR, alert=True)
@@ -274,10 +284,11 @@ async def add_v2ray_plan_get_volume(event: Message) -> None:
     
     try:
         
+        num = int(event.message.message)
         set_step(
             user_id=event.sender_id, 
             step=Parts.ADD_V2RAY_PLAN_GET_DEADLINE,
-            v2ray_volume=int(event.message.message),
+            v2ray_volume=None if num == 0 else num,
         )
         await event.reply(ENTER_DEADLINE, buttons=InlineButtons.CANCEL_ADMIN)
         
@@ -289,7 +300,7 @@ async def add_v2ray_plan_get_volume(event: Message) -> None:
         raise StopPropagation
 
 
-# NewMessage handler, add v2ray plan, get volume
+# NewMessage handler, add v2ray plan, get deadline
 @client.on(event=NewMessage(incoming=True, pattern=r"^[0-9]*$", func=filter_add_v2ray_plan_get_deadline))
 async def add_v2ray_plan_get_deadline(event: Message) -> None:
     
@@ -299,11 +310,37 @@ async def add_v2ray_plan_get_deadline(event: Message) -> None:
         
         set_step(
             user_id=event.sender_id, 
-            step=Parts.ADD_V2RAY_PLAN_GET_PRICE,
+            step=Parts.ADD_V2RAY_PLAN_GET_USER_LIMIT,
             v2ray_volume=user_step.v2ray_volume,
             v2ray_deadline=int(event.message.message)
         )
         await event.reply(ENTER_PRICE, buttons=InlineButtons.CANCEL_ADMIN)
+        
+    except:
+        delete_step(user_id=event.sender_id)
+        await event.reply(ERROR, buttons=InlineButtons.V2RAY_PLANS_SETTING)
+        
+    finally:
+        raise StopPropagation
+
+
+# NewMessage handler, add v2ray plan, get user limit
+@client.on(event=NewMessage(incoming=True, pattern=r"^[0-9]*$", func=filter_add_v2ray_plan_get_user_limit))
+async def add_v2ray_plan_get_user_limit(event: Message) -> None:
+    
+    try:
+        
+        user_step = get_user_step(event.sender_id)
+        num = int(event.message.message)
+        
+        set_step(
+            user_id=event.sender_id, 
+            step=Parts.ADD_V2RAY_PLAN_GET_PRICE,
+            v2ray_volume=user_step.v2ray_volume,
+            v2ray_deadline=user_step.v2ray_deadline,
+            number_geted=None if num == 0 else num,
+        )
+        await event.reply(ENTER_USER_LIMIT, buttons=InlineButtons.CANCEL_ADMIN)
         
     except:
         delete_step(user_id=event.sender_id)
@@ -323,7 +360,8 @@ async def add_v2ray_plan_get_price(event: Message) -> None:
         plan = V2rayPlansModel(
             plan_volume=user_step.v2ray_volume,
             plan_deadline=user_step.v2ray_deadline,
-            plan_price=float(event.message.message)
+            plan_user_limit=user_step.number_geted,
+            plan_price=float(event.message.message),
         )
         
         with SessionLocal() as session:

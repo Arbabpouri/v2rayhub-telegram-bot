@@ -135,6 +135,7 @@ def plan_added(plan: V2rayPlansModel) -> str:
         f"**🆔 Plan ID :** __{plan.plan_id}__\n"
         f"**💯 Volume :** __{plan.plan_volume:,}__ Mb\n"
         f"**🔹 Deadline :** __{plan.plan_deadline}__ Day\n"
+        f"**🚫 Limit :** __{plan.plan_user_limit}__ Users\n"
         f"**💲 Price :** __{plan.plan_price:,}__ IRT"
     )
 
@@ -177,10 +178,12 @@ NUMBER_FOR_DEPOSIT_CARD = "💳 مقداری که میخواهید شارژ کن
 FACTOR_FOR_DEPOSIT_CARD = f"📸💳 لطفا مبلغ ذکر شده را به شماره کارت زیر ارسال کرده, سپس **اسکرین شات** واریزی را برای ما ارسال کنید\n\n{ConfigVariableChangable.CARD_INFO}\n"
 FACTOR_NOT_FOUND = "❌ این فاکتور در لیست فاکتور های ذخیره شده وجود ندارد"
 SEND_AMOUNT = "⚡ عالیه حالا مقداری که میخوای رو وارد کن"
-ENTER_VOLUME = "⚠ مقدار حجم را وارد کنید"
+ENTER_VOLUME = "⚠ مقدار حجم را وارد کنید\n⚠ توجه کنید حجم به گیگابایت است\n🔥 در صورت نامحدود بودن حجم **0** را وارد کنید"
+ENTER_USER_LIMIT = "👥 لطفا محدودیت کاربر را وارد کنید\n🔥 در صورت نامحدود بودن تعداد کاربران **0** را وارد کنید"
 ENTER_DEADLINE = "💢 تعداد روز برای انقضا را وارد کنید"
 ENTER_LIMIT = "⌛ محدودیت استفاده را وارد کنید **به صورت تعداد روز**"
 ENTER_PRICE = "💲 قیمت را وارد کنید : "
+SELECT_PLAN = "📌 در این مرحله میتونید پلن مدنظرتونُ انتخاب کنید"
 
 # endregion
 
