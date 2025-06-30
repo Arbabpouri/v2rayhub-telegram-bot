@@ -6,7 +6,7 @@ from buttons.inline_buttons import InlineButtons, InlineButtonsData
 from buttons.text_buttons import TextButtons, TextButtonsString
 from buttons.url_buttons import UrlButtons
 from functions.filters_functions import filter_user_move
-from settings.strings import CONTACT_US, SELECT, referral_reply, referral_banner, StringsVariableChangable
+from settings.strings import CONTACT_US, SELECT, DEACTIVE, SELECT_PLAN, referral_reply, referral_banner, StringsVariableChangable
 from settings.config import REFERRAL_IMAGE_ADDRESS, ConfigVariableChangable
 from settings.client import client
 from settings.database import SessionLocal, UserModel
@@ -31,6 +31,40 @@ async def send_support_username(event: CallbackQuery.Event) -> None:
 # endregion
 
 # region NewMessage Handlers
+
+
+# NewMessage handler, test v2ray
+@client.on(event=NewMessage(incoming=True, pattern=fr"({TextButtonsString.TEST_SERVICE})", func=filter_user_move))
+async def test_service(event: Message) -> None:
+    
+    try:
+        
+        if not ConfigVariableChangable.ACTIVE_DEACTIVE_TEST_V2RAY:
+            await event.reply(DEACTIVE, buttons=TextButtons.START_MENU)
+            raise StopPropagation
+        
+        await event.reply("Comming Soon ...")
+    
+    finally:
+        raise StopPropagation
+    
+
+# NewMessage handler, buy service
+@client.on(event=NewMessage(incoming=True, pattern=fr"({TextButtonsString.BUY_V2RAY_SERVICE})", func=filter_user_move))
+async def buy_service(event: Message) -> None:
+    
+    try:
+        
+        if not ConfigVariableChangable.ACTIVE_DEACTIVE_SELL_SERVICE:
+            await event.reply(DEACTIVE, buttons=TextButtons.START_MENU)
+            raise StopPropagation
+        
+        await event.reply(SELECT_PLAN, buttons=TextButtons.START_MENU)
+    
+    finally:
+        raise StopPropagation
+  
+
 
 # NewMessage handler, send rules
 @client.on(event=NewMessage(incoming=True, pattern=fr"({TextButtonsString.RULES})", func=filter_user_move))

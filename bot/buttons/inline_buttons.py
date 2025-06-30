@@ -3,7 +3,7 @@ from typing import Iterable
 from enum import IntEnum
 from models import ChannelModel
 from models.v2ray_models import V2rayPlansModel
-
+from settings.config import ConfigVariableChangable
 
 # All Inline Button Data
 class InlineButtonsData:
@@ -53,11 +53,16 @@ class InlineButtonsData:
     MESSAGE_TO_SUPPORT_CONFIRM_RULES = b"MESSAGE_TO_SUPPORT_CONFIRM_RULES"
     V2RAY_PLANS_SETTING = b"V2RAY_PLANS_SETTING"
     V2RAY_PLANS_SHOW_DELETE = b"V2RAY_PLANS_SHOW_DELETE"
+    ACTIVE_DEACTIVE_BUTTONS_PANEL = b"ACTIVE_DEACTIVE_BUTTONS_PANEL"
     ADD_V2RAY_PLAN = b"ADD_V2RAY_PLAN"
     DELETE_V2RAY_PLAN = b"DELETE_V2RAY_PLAN_"
     ACC_FACTOR = b"ACC_FACTOR_"
     REJECT_FACTOR = b"REJECT_FACTOR_"
     SHOW_V2RAY_PLANS = b"SHOW_V2RAY_PLANS_"
+    ACTIVE_DEACTIVE_TEST_V2RAY = b"ACTIVE_DEACTIVE_TEST_V2RAY"
+    ACTIVE_DEACTIVE_SELL_SERVICE = b"ACTIVE_DEACTIVE_SELL_SERVICE"
+    ACTIVE_DEACTIVE_DEPOSIT_CARD = b"ACTIVE_DEACTIVE_DEPOSIT_CARD"
+    
     
     show_v2ray_plans = lambda plan_id: f"{InlineButtonsData.SHOW_V2RAY_PLANS.decode()}{plan_id}".encode()
     delete_v2ray_plan = lambda plan_id: f"{InlineButtonsData.DELETE_V2RAY_PLAN.decode()}{plan_id}".encode()
@@ -115,6 +120,10 @@ class InlineButtonString:
     PLANS_SHOW_DELETE = "⚠ | نمایش و حذف سرویس ها"
     DELETE_PLAN = "❌ | حذف پلن"
     UNLIMITED = "🔥 بدون محدودیت (نامحدود)"
+    ACTIVE_DEACTIVE_BUTTONS_PANEL = "📌 | فعال/غیرفعال کردن بخش ها"
+    ACTIVE_DEACTIVE_TEST_V2RAY = lambda is_active:  f"🦠 تست v2ray {'✅' if is_active else '❌'}"
+    ACTIVE_DEACTIVE_SELL_SERVICE = lambda is_active:  f"🛍 فروش سرویس {'✅' if is_active else '❌'}"
+    ACTIVE_DEACTIVE_DEPOSIT_CARD = lambda is_active:  f"💳 شارژ حساب با کارت {'✅' if is_active else '❌'}"
     
     
     @staticmethod
@@ -230,7 +239,7 @@ class InlineButtons:
             )
         )
         return buttons
-
+    
 
     ADMIN_PANEL = (
         (
@@ -306,6 +315,9 @@ class InlineButtons:
         ),
         (
             Button.inline(text=InlineButtonString.CHANGE_REFERRAL_SETTINGS, data=InlineButtonsData.CHANGE_REFERRAL_SETTINGS),
+        ),
+        (
+            Button.inline(text=InlineButtonString.ACTIVE_DEACTIVE_BUTTONS_PANEL, data=InlineButtonsData.ACTIVE_DEACTIVE_BUTTONS_PANEL),
         ),
         (
             back_to(back_to=BackToEnum.ADMIN_PANEL),
@@ -405,4 +417,29 @@ class InlineButtons:
 
     MESSAGE_TO_SUPPORT = (
         Button.inline(text=InlineButtonString.I_UNDERSTAND, data=InlineButtonsData.MESSAGE_TO_SUPPORT_CONFIRM_RULES),
+    )
+
+
+    ACTIVE_DEACTIVE_BUTTONS = (
+        (
+            Button.inline(
+                text=InlineButtonString.ACTIVE_DEACTIVE_TEST_V2RAY(ConfigVariableChangable.ACTIVE_DEACTIVE_TEST_V2RAY),
+                data=InlineButtonsData.ACTIVE_DEACTIVE_TEST_V2RAY
+            ),
+        ),
+        (
+            Button.inline(
+                text=InlineButtonString.ACTIVE_DEACTIVE_SELL_SERVICE(ConfigVariableChangable.ACTIVE_DEACTIVE_SELL_SERVICE),
+                data=InlineButtonsData.ACTIVE_DEACTIVE_SELL_SERVICE
+            ),
+        ),
+        (
+            Button.inline(
+                text=InlineButtonString.ACTIVE_DEACTIVE_DEPOSIT_CARD(ConfigVariableChangable.ACTIVE_DEACTIVE_DEPOSIT_CARD),
+                data=InlineButtonsData.ACTIVE_DEACTIVE_DEPOSIT_CARD
+            ),
+        ),
+        (
+            back_to(BackToEnum.BOT_SETTINGS_PANEL),
+        ),
     )

@@ -46,4 +46,8 @@ def default_data() -> None:
         ConfigVariableChangable.TEST_V2RAY_DEADLINE = configs.test_v2ray_deadline
         ConfigVariableChangable.TEST_V2RAY_LIMIT = configs.test_v2ray_limit
         ConfigVariableChangable.TEST_V2RAY_INBOUND = configs.test_v2ray_inbound
+        ConfigVariableChangable.ACTIVE_DEACTIVE_SELL_SERVICE = configs.sell_v2ray_service_active
+        ConfigVariableChangable.ACTIVE_DEACTIVE_DEPOSIT_CARD = configs.deposit_card_active
+        ConfigVariableChangable.ACTIVE_DEACTIVE_TEST_V2RAY = configs.v2ray_test_active
+        
             

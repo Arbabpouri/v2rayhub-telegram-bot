@@ -176,6 +176,83 @@ async def change_card_info_set_step(event: CallbackQuery.Event) -> None:
 
 
 
+# CallbackQuery handler, open active/deactive buttons, panel
+@client.on(event=CallbackQuery(data=InlineButtonsData.ACTIVE_DEACTIVE_BUTTONS_PANEL, func=filter_admin_move))
+async def active_deactive_buttons_panel(event: CallbackQuery.Event) -> None:
+    
+    try:
+    
+        await event.edit(SELECT, buttons=InlineButtons.ACTIVE_DEACTIVE_BUTTONS)
+    
+    except Exception as e:
+        print(e)
+        
+    finally:
+        raise StopPropagation
+
+
+# CallbackQuery handler, open active/deactive test v2ray
+@client.on(event=CallbackQuery(data=InlineButtonsData.ACTIVE_DEACTIVE_TEST_V2RAY, func=filter_admin_move))
+async def active_deactive_test_v2ray(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        with SessionLocal() as session:
+            config = session.query(ConfigsModel).first()
+            config.v2ray_test_active = not config.v2ray_test_active
+            ConfigVariableChangable.ACTIVE_DEACTIVE_TEST_V2RAY = config.v2ray_test_active
+            session.commit()
+            
+        await event.edit(UPDATED, buttons=InlineButtons.ACTIVE_DEACTIVE_BUTTONS)
+    
+    except Exception as e:
+        print(e)
+        
+    finally:
+        raise StopPropagation
+
+
+# CallbackQuery handler, open active/deactive sell v2ray service
+@client.on(event=CallbackQuery(data=InlineButtonsData.ACTIVE_DEACTIVE_SELL_SERVICE, func=filter_admin_move))
+async def active_deactive_sell_v2ray_service(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        with SessionLocal() as session:
+            config = session.query(ConfigsModel).first()
+            config.sell_v2ray_service_active = not config.sell_v2ray_service_active
+            ConfigVariableChangable.ACTIVE_DEACTIVE_SELL_SERVICE = config.sell_v2ray_service_active
+            session.commit()
+            
+        await event.edit(UPDATED, buttons=InlineButtons.ACTIVE_DEACTIVE_BUTTONS)
+    
+    except Exception as e:
+        print(e)
+        
+    finally:
+        raise StopPropagation
+
+
+# CallbackQuery handler, open active/deactive test v2ray
+@client.on(event=CallbackQuery(data=InlineButtonsData.ACTIVE_DEACTIVE_DEPOSIT_CARD, func=filter_admin_move))
+async def active_deactive_deposit_card(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        with SessionLocal() as session:
+            config = session.query(ConfigsModel).first()
+            config.deposit_card_active = not config.deposit_card_active
+            ConfigVariableChangable.ACTIVE_DEACTIVE_DEPOSIT_CARD = config.deposit_card_active
+            session.commit()
+            
+        await event.edit(UPDATED, buttons=InlineButtons.ACTIVE_DEACTIVE_BUTTONS)
+    
+    except Exception as e:
+        print(e)
+        
+    finally:
+        raise StopPropagation
+
 # endregion
 
 

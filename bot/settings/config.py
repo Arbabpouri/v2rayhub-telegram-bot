@@ -25,4 +25,7 @@ class ConfigVariableChangable:
     TEST_V2RAY_DEADLINE = 1 # Day
     TEST_V2RAY_LIMIT = 3 # Day
     TEST_V2RAY_INBOUND = "vless tcp"
+    ACTIVE_DEACTIVE_TEST_V2RAY = True  # True -> Active, False -> DeActive
+    ACTIVE_DEACTIVE_SELL_SERVICE = True  # True -> Active, False -> DeActive
+    ACTIVE_DEACTIVE_DEPOSIT_CARD = True  # True -> Active, False -> DeActive
     

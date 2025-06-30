@@ -7,9 +7,10 @@ from buttons.inline_buttons import InlineButtons, InlineButtonsData
 from buttons.text_buttons import TextButtons, TextButtonsString
 from functions.step_functions import Parts, set_step, delete_step, get_user_step
 from settings.client import client
-from settings.config import FACTORS_CHANNEL_ID
+from settings.config import FACTORS_CHANNEL_ID, ConfigVariableChangable
 from settings.strings import (
     ERROR,
+    DEACTIVE,
     NUMBER_FOR_DEPOSIT_CARD,
     FACTOR_FOR_DEPOSIT_CARD,
     FACTOR_NOT_FOUND,
@@ -104,6 +105,10 @@ async def reject_factor(event: CallbackQuery.Event) -> None:
 async def deposit_with_card(event: Message) -> None:
     
     try:
+        
+        if not ConfigVariableChangable.ACTIVE_DEACTIVE_DEPOSIT_CARD:
+            await event.reply(DEACTIVE, buttons=TextButtons.DEPOSIT_PLAN)
+            raise StopPropagation
         
         set_step(event.sender_id, Parts.GET_NUMBER_FOR_DEPOSIT_CARD)
         await event.reply(NUMBER_FOR_DEPOSIT_CARD, buttons=TextButtons.CANCEL_USER)

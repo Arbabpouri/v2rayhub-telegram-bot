@@ -18,3 +18,6 @@ class ConfigsModel(Base):
     test_v2ray_limit: Mapped[int] = mapped_column(Integer, default=ConfigVariableChangable.TEST_V2RAY_LIMIT)
     test_v2ray_volume: Mapped[int] = mapped_column(Integer, default=ConfigVariableChangable.TEST_V2RAY_VOLUME)
     test_v2ray_inbound: Mapped[str] = mapped_column(String(300), default=ConfigVariableChangable.TEST_V2RAY_INBOUND)
+    v2ray_test_active: Mapped[bool] = mapped_column(default=ConfigVariableChangable.ACTIVE_DEACTIVE_TEST_V2RAY)
+    sell_v2ray_service_active: Mapped[bool] = mapped_column(default=ConfigVariableChangable.ACTIVE_DEACTIVE_SELL_SERVICE)
+    deposit_card_active: Mapped[bool] = mapped_column(default=ConfigVariableChangable.ACTIVE_DEACTIVE_DEPOSIT_CARD)
