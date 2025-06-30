@@ -15,5 +15,7 @@ class UserModel(Base):
     invited_by: Mapped[int] = mapped_column(Integer, ForeignKey("users.user_id"), nullable=True, default=None)
     referrals: Mapped[List["UserModel"]] = relationship('UserModel', remote_side=[user_id], backref=backref('user_referrals'))
     factors: Mapped[List["DepositModel"]] = relationship("DepositModel", back_populates='user', foreign_keys="DepositModel.user_id")
+    v2ray_services: Mapped[List["V2rayServiceModel"]] = relationship("V2rayServiceModel", back_populates='user')
 
 from models.deposit_model import DepositModel
+from models.v2ray_models import V2rayServiceModel

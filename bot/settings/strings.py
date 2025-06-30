@@ -9,10 +9,43 @@ class DepositModel(): ...
 
 # region functions
 
-def bot_stats(users: int, channels: int) -> str:
+def bot_stats(
+    users: int, 
+    channels: int,
+    best_users: Iterable[int],
+    sell_v2ray_service_today: int,
+    sell_v2ray_service_yesterday: int,
+    sell_v2ray_service_last_week: int,
+    sell_v2ray_service_last_month: int,
+    v2ray_test_today: int,
+    v2ray_test_yesterday: int,
+    v2ray_test_last_week: int,
+    v2ray_test_last_month: int,    
+    ) -> str:
+    best_users_str = [f'{i}__{user}__\n' for i, user in enumerate(best_users)]
+    best_users_str = "\n".join(best_users_str) 
     return (
-        f"🫂 | کاربران : {users}\n"
-        f"🔐 | کانال های قفل شده : {channels}\n"
+        f"**🫂 | تعداد کاربران : {users} .\n"
+        f"🔐 | تعداد کانال های قفل شده : {channels} .\n\n"
+        
+        "#برترین_کاربران 👇\n\n"
+        f"{best_users_str}\n\n"
+        
+        "-----------------------\n"        
+        "#آمار_فروش 👇\n\n"
+        
+        f"🛒 | تعداد فروش سرویس v2ray در امروز {sell_v2ray_service_today} عدد .\n"
+        f"🛒 | تعداد فروش سرویس v2ray در دیروز {sell_v2ray_service_yesterday} عدد .\n"
+        f"🛒 | تعداد فروش سرویس v2ray در هفته گذشته {sell_v2ray_service_last_week} عدد .\n"
+        f"🛒 | تعداد فروش سرویس v2ray در ماه گذشته {sell_v2ray_service_last_month} عدد .\n\n"
+        
+        "-----------------------\n" 
+        "#آمار_تست_داده_شده 👇\n\n"
+        
+        f"🦠 | تعداد کانفیگ تست داده شده در امروز {v2ray_test_today} عدد .\n"
+        f"🦠 | تعداد کانفیگ تست داده شده در دیروز {v2ray_test_yesterday} عدد .\n"
+        f"🦠 | تعداد کانفیگ تست داده شده در هفته گذشته {v2ray_test_last_week} عدد .\n"
+        f"🦠 | تعداد کانفیگ تست داده شده در ماه گذشته {v2ray_test_last_month} عدد .\n**"
     )
 
 

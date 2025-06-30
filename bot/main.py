@@ -2,6 +2,7 @@ import os
 import logging
 from settings.database import default_data
 from handlers import *
+from . import *
 
 def main():
 

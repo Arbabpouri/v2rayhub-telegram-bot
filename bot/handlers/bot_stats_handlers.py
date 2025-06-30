@@ -1,12 +1,14 @@
 # region imports
 
 from telethon.events import CallbackQuery, NewMessage, StopPropagation
-from buttons.inline_buttons import InlineButtonsData
+from sqlalchemy import cast, Date, func
+from datetime import datetime, timedelta
+from buttons.inline_buttons import InlineButtonsData, InlineButtons, BackToEnum
 from buttons.text_buttons import TextButtons, TextButtonsString
 from settings.strings import bot_stats, my_account
 from functions.filters_functions import filter_user_move, filter_admin_move
 from settings.client import client
-from settings.database import SessionLocal, UserModel, ChannelModel
+from settings.database import SessionLocal, UserModel, ChannelModel, V2rayServiceModel, DepositModel
 
 # endregion
 
@@ -20,10 +22,40 @@ async def bot_status(event: CallbackQuery.Event) -> None:
     try:
         
         with SessionLocal() as session:
-            users_num = session.query(UserModel).count()
-            channels_num = session.query(ChannelModel).count()
             
-            await event.answer(bot_stats(users=users_num, channels=channels_num), alert=True)
+            users = session.query(UserModel)
+            best_users = session.query(UserModel)\
+                .outerjoin(UserModel.factors)\
+                .outerjoin(UserModel.referrals)\
+                .group_by(UserModel.user_id)\
+                .order_by(func.count(DepositModel.factor_id).desc(), func.count(UserModel.user_id).desc())\
+                .limit(10)\
+                .all()
+            
+            best_users = [user.user_id for user in best_users]
+                
+            services = session.query(V2rayServiceModel)
+            today = datetime.now().date()
+            yesterday = today - timedelta(days=1)
+            last_week = today - timedelta(weeks=1)
+            last_month = today - timedelta(days=30)
+            
+            await event.edit(
+                bot_stats(
+                    users=users.count(),
+                    best_users=best_users,
+                    channels=session.query(ChannelModel).count(),
+                    sell_v2ray_service_today=services.filter(cast(V2rayServiceModel.service_created_time, Date) == today, V2rayServiceModel.is_test_service ==  False).count(),
+                    sell_v2ray_service_yesterday=services.filter(cast(V2rayServiceModel.service_created_time, Date) == yesterday, V2rayServiceModel.is_test_service ==  False).count(),
+                    sell_v2ray_service_last_week=services.filter(today <= cast(V2rayServiceModel.service_created_time, Date) == last_week, V2rayServiceModel.is_test_service ==  False).count(),
+                    sell_v2ray_service_last_month=services.filter(today <= cast(V2rayServiceModel.service_created_time, Date) == last_month, V2rayServiceModel.is_test_service ==  False).count(),
+                    v2ray_test_today=services.filter(cast(V2rayServiceModel.service_created_time, Date) == today, V2rayServiceModel.is_test_service ==  True).count(),
+                    v2ray_test_yesterday=services.filter(cast(V2rayServiceModel.service_created_time, Date) == yesterday, V2rayServiceModel.is_test_service ==  True).count(),
+                    v2ray_test_last_week=services.filter(today <= cast(V2rayServiceModel.service_created_time, Date) == last_week, V2rayServiceModel.is_test_service ==  True).count(),
+                    v2ray_test_last_month=services.filter(today <= cast(V2rayServiceModel.service_created_time, Date) == last_month, V2rayServiceModel.is_test_service ==  True).count()
+                ),
+                buttons=InlineButtons.back_to(BackToEnum.ADMIN_PANEL)
+            )
         
     finally:
         raise StopPropagation
