@@ -6,10 +6,10 @@ from buttons.inline_buttons import InlineButtons, InlineButtonsData
 from buttons.text_buttons import TextButtons, TextButtonsString
 from buttons.url_buttons import UrlButtons
 from functions.filters_functions import filter_user_move
-from settings.strings import CONTACT_US, SELECT, DEACTIVE, SELECT_PLAN, referral_reply, referral_banner, StringsVariableChangable
+from settings.strings import CONTACT_US, SELECT, DEACTIVE, SELECT_PLAN, PLAN_NOT_FOUND, referral_reply, referral_banner, StringsVariableChangable
 from settings.config import REFERRAL_IMAGE_ADDRESS, ConfigVariableChangable
 from settings.client import client
-from settings.database import SessionLocal, UserModel
+from settings.database import SessionLocal, UserModel, V2rayPlansModel
 
 # endregion
 
@@ -59,12 +59,16 @@ async def buy_service(event: Message) -> None:
             await event.reply(DEACTIVE, buttons=TextButtons.START_MENU)
             raise StopPropagation
         
-        await event.reply(SELECT_PLAN, buttons=TextButtons.START_MENU)
+        with SessionLocal() as session:
+            plans = session.query(V2rayPlansModel).all()
+            if not plans:
+                await event.reply(PLAN_NOT_FOUND, buttons=TextButtons.START_MENU)
+            else:
+                await event.reply(SELECT_PLAN, buttons=InlineButtons.show_v2ray_plans(plans=plans))
     
     finally:
         raise StopPropagation
   
-
 
 # NewMessage handler, send rules
 @client.on(event=NewMessage(incoming=True, pattern=fr"({TextButtonsString.RULES})", func=filter_user_move))

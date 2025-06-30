@@ -240,6 +240,21 @@ class InlineButtons:
         )
         return buttons
     
+    
+    @staticmethod
+    def show_v2ray_plans(plans: Iterable[V2rayPlansModel]):
+        
+        buttons = []
+        
+        for plan in plans:
+            buttons.append(
+                (
+                    Button.inline(text=InlineButtonString.show_plan(plan=plan), data=InlineButtonsData.show_v2ray_plans(plan_id=plan.id)),
+                )
+            )
+        
+        return buttons
+    
 
     ADMIN_PANEL = (
         (
