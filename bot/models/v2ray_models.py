@@ -22,9 +22,11 @@ class V2rayServiceModel(Base):
     service_user_limit: Mapped[int] = mapped_column(nullable=True)  # if service_user_limit is None -> unlimited user
     service_created_time: Mapped[datetime] = mapped_column(default=datetime.now)
     service_expire_time: Mapped[datetime]
-    service_active: Mapped[bool] = mapped_column(default=True)
+    service_is_deleted: Mapped[bool] = mapped_column(default=True)
+    service_price: Mapped[float]
     service_sub_url: Mapped[str]
     is_test_service: Mapped[bool]
+    expired_notification_number: Mapped[int] = mapped_column(default=0)
     user_id: Mapped[int] = mapped_column(ForeignKey('users.user_id'))
     user: Mapped["UserModel"] = relationship("UserModel", back_populates="v2ray_services")
     

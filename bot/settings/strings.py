@@ -172,6 +172,16 @@ def plan_added(plan: V2rayPlansModel) -> str:
         f"**💲 Price :** __{plan.plan_price:,}__ IRT"
     )
 
+
+def expired_deadline_notif_after(service_id: str, after_day: int) -> str:
+    return f"**🔔 اطلاع رسانی: سرویس شما به شناسه : __{service_id}__ {after_day} روز است که منقضی شده است جهت تمدید اقدام کنید.**"
+
+def expired_deadline_notif_before(service_id: str, before_day: int) -> str:
+    return f"**🔔 اطلاع رسانی: سرویس شما به شناسه : __{service_id}__ {before_day} روز دیگر منقضی میشود, جهت تمدید اقدام کنید.**"
+
+def expired_deadline_notif(service_id: str, *args) -> str:
+    return f"**🔔 اطلاع رسانی: سرویس شما به شناسه : __{service_id}__ به دلیل عدم تمدید حذف شد.**"
+
 # endregion
 
 # region variable
