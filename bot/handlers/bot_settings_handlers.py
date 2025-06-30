@@ -175,7 +175,6 @@ async def change_card_info_set_step(event: CallbackQuery.Event) -> None:
         raise StopPropagation
 
 
-
 # CallbackQuery handler, open active/deactive buttons, panel
 @client.on(event=CallbackQuery(data=InlineButtonsData.ACTIVE_DEACTIVE_BUTTONS_PANEL, func=filter_admin_move))
 async def active_deactive_buttons_panel(event: CallbackQuery.Event) -> None:
