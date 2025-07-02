@@ -62,8 +62,12 @@ class InlineButtonsData:
     ACTIVE_DEACTIVE_TEST_V2RAY = b"ACTIVE_DEACTIVE_TEST_V2RAY"
     ACTIVE_DEACTIVE_SELL_SERVICE = b"ACTIVE_DEACTIVE_SELL_SERVICE"
     ACTIVE_DEACTIVE_DEPOSIT_CARD = b"ACTIVE_DEACTIVE_DEPOSIT_CARD"
+    BACK_TO_BUY_PLANS = b"BACK_TO_BUY_PLANS"
+    BUY_V2RAY_SERVICE = b"BUY_V2RAY_SERVICE_"
+    ACC_BUY_V2RAY_SERVICE = b"ACC_BUY_V2RAY_SERVICE_"
     
-    
+    acc_buy_v2ray_service = lambda plan_id: f"{InlineButtonsData.ACC_BUY_V2RAY_SERVICE.decode()}{plan_id}".encode()
+    buy_v2ray_service = lambda plan_id: f"{InlineButtonsData.BUY_V2RAY_SERVICE.decode()}{plan_id}".encode()
     show_v2ray_plans = lambda plan_id: f"{InlineButtonsData.SHOW_V2RAY_PLANS.decode()}{plan_id}".encode()
     delete_v2ray_plan = lambda plan_id: f"{InlineButtonsData.DELETE_V2RAY_PLAN.decode()}{plan_id}".encode()
     acc_factor = lambda factor_id: f"{InlineButtonsData.ACC_FACTOR.decode()}{factor_id}".encode()
@@ -142,6 +146,7 @@ class BackToEnum(IntEnum):
     BOT_SETTINGS_PANEL = 2
     V2RAY_MANAGMENT_PANEL = 3
     V2RAY_PLANS_SETTING = 4
+    BUY_PLANS = 5
     
 
 # All Inline Button
@@ -203,6 +208,10 @@ class InlineButtons:
             case BackToEnum.V2RAY_PLANS_SETTING:
                 text = InlineButtonString.BACK
                 data = InlineButtonsData.V2RAY_PLANS_SETTING
+                
+            case BackToEnum.BUY_PLANS:
+                text = InlineButtonString.BACK
+                data = InlineButtonsData.BACK_TO_BUY_PLANS
             
             case _:
                 text = InlineButtonString.BACK
@@ -249,12 +258,51 @@ class InlineButtons:
         for plan in plans:
             buttons.append(
                 (
-                    Button.inline(text=InlineButtonString.show_plan(plan=plan), data=InlineButtonsData.show_v2ray_plans(plan_id=plan.id)),
+                    Button.inline(text=InlineButtonString.show_plan(plan=plan), data=InlineButtonsData.buy_v2ray_service(plan_id=plan.id)),
                 )
             )
         
         return buttons
     
+
+    @staticmethod
+    def active_deactive_buttons():
+        return (
+            (
+            Button.inline(
+                text=InlineButtonString.ACTIVE_DEACTIVE_TEST_V2RAY(ConfigVariableChangable.ACTIVE_DEACTIVE_TEST_V2RAY),
+                data=InlineButtonsData.ACTIVE_DEACTIVE_TEST_V2RAY
+            ),
+        ),
+        (
+            Button.inline(
+                text=InlineButtonString.ACTIVE_DEACTIVE_SELL_SERVICE(ConfigVariableChangable.ACTIVE_DEACTIVE_SELL_SERVICE),
+                data=InlineButtonsData.ACTIVE_DEACTIVE_SELL_SERVICE
+            ),
+        ),
+        (
+            Button.inline(
+                text=InlineButtonString.ACTIVE_DEACTIVE_DEPOSIT_CARD(ConfigVariableChangable.ACTIVE_DEACTIVE_DEPOSIT_CARD),
+                data=InlineButtonsData.ACTIVE_DEACTIVE_DEPOSIT_CARD
+            ),
+        ),
+        (
+            InlineButtons.back_to(BackToEnum.BOT_SETTINGS_PANEL),
+        ),
+    )
+
+
+    @staticmethod
+    def buy_plan_buttons(plan_id: int):
+        return (
+            (
+                Button.inline(text=InlineButtonString.ACC, data=InlineButtonsData.acc_buy_v2ray_service(plan_id=plan_id)),
+            ),
+            (
+                InlineButtons.back_to(BackToEnum.BUY_PLANS),
+            ),
+        )
+
 
     ADMIN_PANEL = (
         (
@@ -435,26 +483,3 @@ class InlineButtons:
     )
 
 
-    ACTIVE_DEACTIVE_BUTTONS = (
-        (
-            Button.inline(
-                text=InlineButtonString.ACTIVE_DEACTIVE_TEST_V2RAY(ConfigVariableChangable.ACTIVE_DEACTIVE_TEST_V2RAY),
-                data=InlineButtonsData.ACTIVE_DEACTIVE_TEST_V2RAY
-            ),
-        ),
-        (
-            Button.inline(
-                text=InlineButtonString.ACTIVE_DEACTIVE_SELL_SERVICE(ConfigVariableChangable.ACTIVE_DEACTIVE_SELL_SERVICE),
-                data=InlineButtonsData.ACTIVE_DEACTIVE_SELL_SERVICE
-            ),
-        ),
-        (
-            Button.inline(
-                text=InlineButtonString.ACTIVE_DEACTIVE_DEPOSIT_CARD(ConfigVariableChangable.ACTIVE_DEACTIVE_DEPOSIT_CARD),
-                data=InlineButtonsData.ACTIVE_DEACTIVE_DEPOSIT_CARD
-            ),
-        ),
-        (
-            back_to(BackToEnum.BOT_SETTINGS_PANEL),
-        ),
-    )

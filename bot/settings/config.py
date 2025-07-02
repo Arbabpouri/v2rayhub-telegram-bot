@@ -11,7 +11,10 @@ CREATOR_USER_ID = 2056493966
 FACTORS_CHANNEL_ID = 2550202828
 SUPPORT_USERNAME = "Jarrare" # without @, example Jarrae
 REFERRAL_IMAGE_ADDRESS = r"./images/referral.png"
+BG_QR_PATH = r"./images/bgqr.jpg"
 TEXT_LONG = 3000
+MARZBAN_BASE_API_URL = ""
+MARZBAN_API_TOKEN = ""
 
 class ConfigVariableChangable:
     SUPPORT_CHANNEL_URL = "t.me/ModernYar" # url form, not username

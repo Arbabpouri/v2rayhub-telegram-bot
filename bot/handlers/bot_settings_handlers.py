@@ -181,7 +181,7 @@ async def active_deactive_buttons_panel(event: CallbackQuery.Event) -> None:
     
     try:
     
-        await event.edit(SELECT, buttons=InlineButtons.ACTIVE_DEACTIVE_BUTTONS)
+        await event.edit(SELECT, buttons=InlineButtons.active_deactive_buttons())
     
     except Exception as e:
         print(e)
@@ -199,10 +199,10 @@ async def active_deactive_test_v2ray(event: CallbackQuery.Event) -> None:
         with SessionLocal() as session:
             config = session.query(ConfigsModel).first()
             config.v2ray_test_active = not config.v2ray_test_active
-            ConfigVariableChangable.ACTIVE_DEACTIVE_TEST_V2RAY = config.v2ray_test_active
             session.commit()
+            ConfigVariableChangable.ACTIVE_DEACTIVE_TEST_V2RAY = config.v2ray_test_active
             
-        await event.edit(UPDATED, buttons=InlineButtons.ACTIVE_DEACTIVE_BUTTONS)
+        await event.edit(UPDATED, buttons=InlineButtons.active_deactive_buttons())
     
     except Exception as e:
         print(e)
@@ -220,10 +220,10 @@ async def active_deactive_sell_v2ray_service(event: CallbackQuery.Event) -> None
         with SessionLocal() as session:
             config = session.query(ConfigsModel).first()
             config.sell_v2ray_service_active = not config.sell_v2ray_service_active
-            ConfigVariableChangable.ACTIVE_DEACTIVE_SELL_SERVICE = config.sell_v2ray_service_active
             session.commit()
+            ConfigVariableChangable.ACTIVE_DEACTIVE_SELL_SERVICE = config.sell_v2ray_service_active
             
-        await event.edit(UPDATED, buttons=InlineButtons.ACTIVE_DEACTIVE_BUTTONS)
+        await event.edit(UPDATED, buttons=InlineButtons.active_deactive_buttons())
     
     except Exception as e:
         print(e)
@@ -241,10 +241,10 @@ async def active_deactive_deposit_card(event: CallbackQuery.Event) -> None:
         with SessionLocal() as session:
             config = session.query(ConfigsModel).first()
             config.deposit_card_active = not config.deposit_card_active
-            ConfigVariableChangable.ACTIVE_DEACTIVE_DEPOSIT_CARD = config.deposit_card_active
             session.commit()
+            ConfigVariableChangable.ACTIVE_DEACTIVE_DEPOSIT_CARD = config.deposit_card_active
             
-        await event.edit(UPDATED, buttons=InlineButtons.ACTIVE_DEACTIVE_BUTTONS)
+        await event.edit(UPDATED, buttons=InlineButtons.active_deactive_buttons())
     
     except Exception as e:
         print(e)

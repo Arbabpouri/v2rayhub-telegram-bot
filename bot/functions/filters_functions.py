@@ -347,8 +347,21 @@ async def filter_delete_v2ray_plan(event) -> bool:
 async def filter_show_v2ray_plan(event) -> bool:
     
     return (
-        str(event.data.decode()).startswith(InlineButtonsData.SHOW_V2RAY_PLANS.decode()) and
-        await user_is_admin(event)                               
+        await filter_admin_move(event) and                              
+        str(event.data.decode()).startswith(InlineButtonsData.SHOW_V2RAY_PLANS.decode())
     )
+
+async def filter_buy_v2ray_plan(event) -> bool:
+    return (
+        await filter_user_move(event) and                              
+        str(event.data.decode()).startswith(InlineButtonsData.BUY_V2RAY_SERVICE.decode())
+    )
+
+async def filter_acc_buy_v2ray_plan(event) -> bool:
+    return (
+        await filter_user_move(event) and                              
+        str(event.data.decode()).startswith(InlineButtonsData.ACC_BUY_V2RAY_SERVICE.decode())
+    )
+
 
 # endregion

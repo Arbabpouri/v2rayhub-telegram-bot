@@ -5,12 +5,14 @@ from telethon.types import PeerUser
 from telethon.errors import FloodWaitError
 from aiocron import crontab
 from datetime import datetime, timedelta
+from apis.marzban import MarzbanClient
 from settings.client import client
 from settings.database import SessionLocal, V2rayServiceModel
 from settings.strings import (
     expired_deadline_notif,
     expired_deadline_notif_after,
     expired_deadline_notif_before,
+    used_x_percent_volume,
 )
 # endregion
 
@@ -18,7 +20,7 @@ from settings.strings import (
 # region crons
 
 
-@crontab("5 * * * *")
+@crontab("* * * * *")
 async def service_check_deadline_cron() -> None:
     
     try:
@@ -81,11 +83,14 @@ async def service_check_deadline_cron() -> None:
                             
                             await client.send_message(
                                 entity=PeerUser(service.user_id),
-                                message=case["text_func"](service.service_id, case["day_offset"]),
+                                message=case["text_func"](service.service_username, case["day_offset"]),
                             )
                             
                             service.expired_notification_number += 1
-                            service.service_is_deleted = True
+                            
+                            if case["should_delete"]:
+                                if await MarzbanClient().delete_user(username=service.service_username):
+                                    service.service_is_deleted = True
                                 
                         except FloodWaitError as e:
                             
@@ -105,12 +110,46 @@ async def service_check_deadline_cron() -> None:
         print(e)
 
 
-@crontab("")
+@crontab("* * * * *")
 async def service_check_volume_cron() -> None:
     
     try:
-        pass
-    
+        
+        with SessionLocal() as  session:
+            
+            marzban_client = MarzbanClient()
+            services = session.query(V2rayServiceModel).filter_by(service_is_deleted=False).all()
+            
+            for service in services:
+                
+                try:
+                
+                    get_user = await marzban_client.get_user(service.service_username)
+                    
+                    if not get_user:
+                        continue
+                    
+                    serviec_volume = service.service_volume * 1024 # GB -> Mb
+                    used_trafic =  get_user.used_traffic / 1024 / 1024 # byte -> Mb
+                    used_data =  serviec_volume - used_trafic # Mb
+                    
+                    if used_data <= 50 and not service.end_volume_notification: # end
+                        
+                        await client.send_message(entity=PeerUser(service.user_id), message=used_x_percent_volume(service.service_username, 100))
+                        service.end_volume_notification = True
+                    
+                    elif used_trafic * 78 / 100 <= used_data <= used_trafic * 85 / 100:  # if used_data between 78 % - 85 % used -> True
+                        
+                        await client.send_message(entity=PeerUser(service.user_id), message=used_x_percent_volume(service.service_username, 80))
+                        service.used_80_percent_volume_notification = True
+                
+                except FloodWaitError as e:
+                    await asyncio.sleep(e.seconds + 0.5)
+                
+                except Exception as e:
+                    print("error in service_check_volume_cron :", e)
+            
+            session.commit()
     
     except Exception as e:
         print(e)

@@ -80,11 +80,11 @@ def set_step(
         'step': step,
     }
     
-    if user_geted: data['user_geted'] = user_geted
-    if number_geted: data['number_geted'] = number_geted
-    if v2ray_volume: data['v2ray_volume'] = v2ray_volume
-    if v2ray_deadline: data['v2ray_deadline'] = v2ray_deadline
-    if v2ray_price: data['v2ray_price'] = v2ray_price
+    if user_geted is not None: data['user_geted'] = user_geted
+    if number_geted is not None: data['number_geted'] = number_geted
+    if v2ray_volume is not None: data['v2ray_volume'] = v2ray_volume
+    if v2ray_deadline is not None: data['v2ray_deadline'] = v2ray_deadline
+    if v2ray_price is not None: data['v2ray_price'] = v2ray_price
 
     redis_client.hset(user_id, mapping=data)
 

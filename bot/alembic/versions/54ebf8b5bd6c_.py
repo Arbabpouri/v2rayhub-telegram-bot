@@ -1,8 +1,8 @@
 """empty message
 
-Revision ID: 6b51241a0eef
+Revision ID: 54ebf8b5bd6c
 Revises: 
-Create Date: 2025-06-30 10:13:58.223648
+Create Date: 2025-07-01 14:50:13.235701
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '6b51241a0eef'
+revision: str = '54ebf8b5bd6c'
 down_revision: Union[str, None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -61,10 +61,10 @@ def upgrade() -> None:
     )
     op.create_table('v2ray-plans',
     sa.Column('plan_id', sa.String(length=40), nullable=False),
-    sa.Column('plan_volume', sa.Integer(), nullable=True),
+    sa.Column('plan_volume', sa.Integer(), nullable=False),
     sa.Column('plan_deadline', sa.Integer(), nullable=False),
     sa.Column('plan_price', sa.Float(), nullable=False),
-    sa.Column('plan_user_limit', sa.Integer(), nullable=True),
+    sa.Column('plan_user_limit', sa.Integer(), nullable=False),
     sa.Column('id', sa.Integer(), nullable=False),
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('plan_id')
@@ -91,9 +91,11 @@ def upgrade() -> None:
     sa.Column('service_user_limit', sa.Integer(), nullable=True),
     sa.Column('service_created_time', sa.DateTime(), nullable=False),
     sa.Column('service_expire_time', sa.DateTime(), nullable=False),
-    sa.Column('service_active', sa.Boolean(), nullable=False),
+    sa.Column('service_is_deleted', sa.Boolean(), nullable=False),
+    sa.Column('service_price', sa.Float(), nullable=False),
     sa.Column('service_sub_url', sa.String(), nullable=False),
     sa.Column('is_test_service', sa.Boolean(), nullable=False),
+    sa.Column('expired_notification_number', sa.Integer(), nullable=False),
     sa.Column('user_id', sa.Integer(), nullable=False),
     sa.Column('id', sa.Integer(), nullable=False),
     sa.ForeignKeyConstraint(['user_id'], ['users.user_id'], ),

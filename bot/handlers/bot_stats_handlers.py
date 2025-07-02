@@ -2,6 +2,7 @@
 
 from telethon.events import CallbackQuery, NewMessage, StopPropagation
 from sqlalchemy import cast, Date, func
+
 from datetime import datetime, timedelta
 from buttons.inline_buttons import InlineButtonsData, InlineButtons, BackToEnum
 from buttons.text_buttons import TextButtons, TextButtonsString
@@ -23,14 +24,21 @@ async def bot_status(event: CallbackQuery.Event) -> None:
         
         with SessionLocal() as session:
             
-            users = session.query(UserModel)
-            best_users = session.query(UserModel)\
-                .outerjoin(UserModel.factors)\
-                .outerjoin(UserModel.referrals)\
-                .group_by(UserModel.user_id)\
-                .order_by(func.count(DepositModel.factor_id).desc(), func.count(UserModel.user_id).desc())\
-                .limit(10)\
+            from sqlalchemy.orm import aliased
+            Referral = aliased(UserModel)  # نام مستعار برای join با جدول users دوم (زیرمجموعه‌ها)
+
+            best_users = (
+                session.query(UserModel)
+                .outerjoin(UserModel.factors)
+                .outerjoin(Referral, Referral.invited_by == UserModel.user_id)
+                .group_by(UserModel.user_id)
+                .order_by(
+                    func.count(DepositModel.factor_id).desc(),
+                    func.count(Referral.user_id).desc()
+                )
+                .limit(10)
                 .all()
+            )
             
             best_users = [user.user_id for user in best_users]
                 
@@ -42,20 +50,24 @@ async def bot_status(event: CallbackQuery.Event) -> None:
             
             await event.edit(
                 bot_stats(
-                    users=users.count(),
+                    users=session.query(UserModel).count(),
                     best_users=best_users,
                     channels=session.query(ChannelModel).count(),
                     sell_v2ray_service_today=services.filter(cast(V2rayServiceModel.service_created_time, Date) == today, V2rayServiceModel.is_test_service ==  False).count(),
                     sell_v2ray_service_yesterday=services.filter(cast(V2rayServiceModel.service_created_time, Date) == yesterday, V2rayServiceModel.is_test_service ==  False).count(),
-                    sell_v2ray_service_last_week=services.filter(today <= cast(V2rayServiceModel.service_created_time, Date) == last_week, V2rayServiceModel.is_test_service ==  False).count(),
-                    sell_v2ray_service_last_month=services.filter(today <= cast(V2rayServiceModel.service_created_time, Date) == last_month, V2rayServiceModel.is_test_service ==  False).count(),
+                    sell_v2ray_service_last_week=services.filter(cast(V2rayServiceModel.service_created_time, Date).between(today, last_week), V2rayServiceModel.is_test_service ==  False).count(),
+                    sell_v2ray_service_last_month=services.filter(cast(V2rayServiceModel.service_created_time, Date).between(today, last_month), V2rayServiceModel.is_test_service ==  False).count(),
                     v2ray_test_today=services.filter(cast(V2rayServiceModel.service_created_time, Date) == today, V2rayServiceModel.is_test_service ==  True).count(),
                     v2ray_test_yesterday=services.filter(cast(V2rayServiceModel.service_created_time, Date) == yesterday, V2rayServiceModel.is_test_service ==  True).count(),
-                    v2ray_test_last_week=services.filter(today <= cast(V2rayServiceModel.service_created_time, Date) == last_week, V2rayServiceModel.is_test_service ==  True).count(),
-                    v2ray_test_last_month=services.filter(today <= cast(V2rayServiceModel.service_created_time, Date) == last_month, V2rayServiceModel.is_test_service ==  True).count()
+                    v2ray_test_last_week=services.filter(cast(V2rayServiceModel.service_created_time, Date).between(today, last_week), V2rayServiceModel.is_test_service ==  True).count(),
+                    v2ray_test_last_month=services.filter(cast(V2rayServiceModel.service_created_time, Date).between(today, last_month), V2rayServiceModel.is_test_service ==  True).count()
                 ),
                 buttons=InlineButtons.back_to(BackToEnum.ADMIN_PANEL)
             )
+            
+    except Exception as e:
+        print(e)    
+        raise e
         
     finally:
         raise StopPropagation
