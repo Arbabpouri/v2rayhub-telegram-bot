@@ -1,20 +1,37 @@
 # region imports
 
 import shortuuid
+from io import BytesIO
 from datetime import datetime, timedelta
-from telethon.events import CallbackQuery, NewMessage, StopPropagation
+from telethon.events import CallbackQuery, StopPropagation
 from apis.marzban import MarzbanClient
 from buttons.inline_buttons import InlineButtonsData, InlineButtons, BackToEnum
-from buttons.text_buttons import TextButtons, TextButtonsString
+from buttons.text_buttons import TextButtons
 from settings.client import client
 from settings.database import SessionLocal, UserModel, V2rayPlansModel, V2rayServiceModel
-from settings.strings import SELECT, PLAN_NOT_FOUND, LOW_BALANCE, created_v2ray_service, show_plans
+from settings.strings import (
+    SERVICE_NOT_FOUND,
+    SELECT,
+    PLAN_NOT_FOUND,
+    LOW_BALANCE, 
+    ERROR, 
+    WAIT,
+    SELECT_PLAN,
+    LOW_BALANCE,
+    show_v2ray_service,
+    show_plans, 
+)
 from functions.qrcode_functions import make_qrcode
+from functions.step_functions import Parts, set_step, delete_step
 from functions.filters_functions import (
     filter_user_move,
     filter_admin_move,
     filter_buy_v2ray_plan,
-    filter_acc_buy_v2ray_plan
+    filter_acc_buy_v2ray_plan,
+    filter_select_v2ray_service,
+    filter_show_plans_extension_service,
+    filter_select_plan_extension_service,
+    filter_acc_plan_extension_service,
 )
 
 # endregion
@@ -57,6 +74,8 @@ async def acc_buy_v2ray_plan(event: CallbackQuery.Event) -> None:
     
     try:
         
+        wait_message = None
+        set_step(event.sender_id, Parts.BUY_V2RAY_SERVICE)
         plan_id = str(event.data.decode()).replace(InlineButtonsData.ACC_BUY_V2RAY_SERVICE.decode(), '')
         
         if not plan_id.isnumeric():
@@ -80,6 +99,8 @@ async def acc_buy_v2ray_plan(event: CallbackQuery.Event) -> None:
                 await event.respond(LOW_BALANCE, buttons=TextButtons.DEPOSIT_PLAN)
                 raise StopPropagation
             
+            wait_message = await event.respond(WAIT)
+            
             time_now = datetime.now()
             
             marzban = MarzbanClient()
@@ -92,6 +113,7 @@ async def acc_buy_v2ray_plan(event: CallbackQuery.Event) -> None:
                 service_created_time=time_now,
                 service_expire_time=time_now + timedelta(plan.plan_deadline),
                 service_price=plan.plan_price,
+                user_id=event.sender_id
                 
             )
             
@@ -103,11 +125,14 @@ async def acc_buy_v2ray_plan(event: CallbackQuery.Event) -> None:
             )
             
             if not create_service:
-                await event.edit('error', buttons=InlineButtons.back_to(BackToEnum.BUY_PLANS))
+                await event.edit(ERROR, buttons=InlineButtons.back_to(BackToEnum.BUY_PLANS))
                 raise StopPropagation
             
+            
+            qrcode = await make_qrcode(create_service.subscription_url)
             service.service_sub_url = create_service.subscription_url
-            service.qrcode_sub = await make_qrcode(create_service.subscription_url)
+            service.qrcode_sub = qrcode.getvalue()
+            qrcode.seek(0)
             session.add(service)
             
             await event.delete()
@@ -115,18 +140,74 @@ async def acc_buy_v2ray_plan(event: CallbackQuery.Event) -> None:
             if service.qrcode_sub:
                 await client.send_file(
                     entity=event.chat_id,
-                    file=service.qrcode_sub,
-                    caption=created_v2ray_service(service),
+                    file=qrcode,
+                    caption=show_v2ray_service(service, create_service.used_traffic // 1024 // 1024, create_service.status),
                     buttons=TextButtons.START_MENU
                 )
             else:
                 await client.send_message(
                     entity=event.chat_id,
-                    message=created_v2ray_service(service),
+                    message=show_v2ray_service(service, create_service.used_traffic // 1024 // 1024, create_service.status),
                     buttons=TextButtons.START_MENU
                 )
             
+            user.balance -= service.service_price
+            
             session.commit()
+    
+    except Exception as e:
+        print(e)
+        
+    finally:
+        
+        if wait_message:
+            await wait_message.delete()
+        
+        delete_step(event.sender_id)
+        raise StopPropagation
+
+
+# CallbackQuery Handler, select v2ray service for show info
+@client.on(event=CallbackQuery(func=filter_select_v2ray_service))
+async def select_v2ray_service(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        service_id = str(event.data.decode()).replace(InlineButtonsData.SELECT_V2RAY_SERVICE.decode(), '')
+        
+        if not service_id.isnumeric():
+            raise StopPropagation
+        
+        service_id = int(service_id)
+            
+        with SessionLocal() as session:
+            
+            service = session.query(V2rayServiceModel).filter_by(id=service_id).first()
+            
+            if not service:
+                await event.edit(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
+                raise StopPropagation
+            
+            marzban_client = MarzbanClient()
+            service_info = await marzban_client.get_user(username=service.service_username)
+            
+            if service.qrcode_sub:
+                file = BytesIO(service.qrcode_sub)
+                file.name = 'qrcode.png'
+                file.seek(0)
+                await event.delete()
+                
+                await client.send_file(
+                    event.chat_id,
+                    file=file,
+                    caption=show_v2ray_service(service, service_info.used_traffic // 1024 // 1024 if service_info else None, service_info.status if service_info else None),
+                    buttons=InlineButtons.back_to(BackToEnum.SHOW_SERVICES) if service.is_test_service else InlineButtons.service_works(service_id=service_id)
+                )
+            else:
+                await event.edit(
+                    show_v2ray_service(service, service_info.used_traffic // 1024 // 1024 if service_info else None, service_info.status if service_info else None),
+                    buttons=InlineButtons.back_to(BackToEnum.SHOW_SERVICES) if service.is_test_service else InlineButtons.service_works(service_id=service_id)
+                )
     
     except Exception as e:
         print(e)
@@ -135,9 +216,167 @@ async def acc_buy_v2ray_plan(event: CallbackQuery.Event) -> None:
         raise StopPropagation
 
 
+# CallbackQuery Handler, show plans for extension v2ray service
+@client.on(event=CallbackQuery(func=filter_show_plans_extension_service))
+async def show_plans_extension_service(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        await event.delete()
+        service_id = str(event.data.decode()).replace(InlineButtonsData.EXTENSION_SERVICE.decode(), '')
+        
+        if not service_id.isnumeric():
+            raise StopPropagation
+        
+        service_id = int(service_id)
+            
+        with SessionLocal() as session:
+            
+            service = session.query(V2rayServiceModel).filter_by(id=service_id).first()
+            
+            if not service:
+                await event.respond(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
+                raise StopPropagation
+            
+            plans = session.query(V2rayPlansModel)
+            
+            if service.service_volume:
+                plans = plans.filter(V2rayPlansModel.plan_volume > 0).all()
+            else:
+                plans = plans.filter(V2rayPlansModel.plan_volume == 0).all()
+            
+            if not plans:
+                await event.respond(PLAN_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
+                raise StopPropagation
+            
+            await event.respond(SELECT_PLAN, buttons=InlineButtons.show_plans_extension_service(plans, service_id=service_id))
+    
+    except Exception as e:
+        print(e)
+        
+    finally:
+        raise StopPropagation
+
+
+# CallbackQuery Handler, select plans for extension v2ray service
+@client.on(event=CallbackQuery(func=filter_select_plan_extension_service))
+async def select_plan_extension_service(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        service_id, plan_id = str(event.data.decode()).replace(InlineButtonsData.SELECT_PLAN_EXTENSION_SERVICE.decode(), '').split("_")
+        
+        if not service_id.isnumeric() or not plan_id.isnumeric():
+            raise StopPropagation
+        
+        service_id = int(service_id)
+        plan_id = int(plan_id)
+            
+        with SessionLocal() as session:
+            
+            service = session.query(V2rayServiceModel).filter_by(id=service_id).first()
+            
+            if not service:
+                await event.edit(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
+                raise StopPropagation
+            
+            plan = session.query(V2rayPlansModel).filter_by(id=plan_id).first()
+            
+            if not plan:
+                await event.edit(PLAN_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
+                raise StopPropagation
+            
+            await event.edit(show_plans(plan=plan), buttons=InlineButtons.acc_extension_v2ray_service(service_id=service_id, plan_id=plan_id))
+    
+    except Exception as e:
+        print(e)
+        
+    finally:
+        raise StopPropagation
+
+
+# CallbackQuery Handler, acc plans for extension v2ray service
+@client.on(event=CallbackQuery(func=filter_acc_plan_extension_service))
+async def acc_plan_extension_service(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        service_id, plan_id = str(event.data.decode()).replace(InlineButtonsData.ACC_EXTENSION_V2RAY_SERVICE.decode(), '').split("_")
+        
+        if not service_id.isnumeric() or not plan_id.isnumeric():
+            raise StopPropagation
+        
+        service_id = int(service_id)
+        plan_id = int(plan_id)
+            
+        with SessionLocal() as session:
+            
+            service = session.query(V2rayServiceModel).filter_by(id=service_id).first()
+            
+            if not service:
+                await event.edit(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
+                raise StopPropagation
+            
+            plan = session.query(V2rayPlansModel).filter_by(id=plan_id).first()
+            
+            if not plan:
+                await event.edit(PLAN_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
+                raise StopPropagation
+            
+            user = session.query(UserModel).filter_by(user_id=event.sender_id).first()
+            
+            if user.balance < plan.plan_price:
+                await event.delete()
+                await event.respond(LOW_BALANCE, buttons=TextButtons.DEPOSIT_PLAN)
+                raise StopPropagation
+            
+            user.balance -= plan.plan_price
+            service.service_expire_time += timedelta(days=plan.plan_deadline)
+            service.service_volume += plan.plan_volume
+            service.service_user_limit = max(service.service_user_limit, plan.plan_user_limit)
+            
+            marzban_client = MarzbanClient()
+            
+            modify_service = await marzban_client.modify_user(
+                username=service.service_username,
+                data_volume=service.service_volume * 1024 * 1024 * 1024, # GB to Bytes,
+                expire_timestap=int(service.service_expire_time.timestamp()),
+                # data_limit_reset_strategy='no-reset',
+            )
+            
+            if not modify_service:
+                await event.delete()
+                await event.reply(ERROR, buttons=TextButtons.START_MENU)
+                raise StopPropagation
+            
+            session.commit()
+            
+            if service.qrcode_sub:
+                file = BytesIO(service.qrcode_sub)
+                file.name = 'qrcode.png'
+                file.seek(0)
+                await event.delete()
+                
+                await client.send_file(
+                    event.chat_id,
+                    file=file,
+                    caption=show_v2ray_service(service, modify_service.used_traffic // 1024 // 1024, modify_service.status),
+                    buttons=InlineButtons.back_to(BackToEnum.SHOW_SERVICES)
+                )
+            else:
+                await event.edit(
+                    show_v2ray_service(service, modify_service.used_traffic // 1024 // 1024, modify_service.status),
+                    buttons=InlineButtons.back_to(BackToEnum.SHOW_SERVICES)
+                )
+                
+    except Exception as e:
+        print(e)
+        
+    finally:
+        raise StopPropagation
+
+
 # endregion
-
-
 
 # region NewMessage Handlers
 

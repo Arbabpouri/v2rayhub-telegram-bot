@@ -11,10 +11,16 @@ CREATOR_USER_ID = 2056493966
 FACTORS_CHANNEL_ID = 2550202828
 SUPPORT_USERNAME = "Jarrare" # without @, example Jarrae
 REFERRAL_IMAGE_ADDRESS = r"./images/referral.png"
-BG_QR_PATH = r"./images/bgqr.jpg"
+BG_QR_PATH = r"./images/qrbg.jpg"
 TEXT_LONG = 3000
 MARZBAN_BASE_API_URL = ""
 MARZBAN_API_TOKEN = ""
+INBOUNDS = [
+    "VLESS WS Header NoTLS",
+    "VLESS TCP REALITY", 
+    "VLESS TCP Header NoTLS info",
+    "VMESS TCP NOTLS info",
+]
 
 class ConfigVariableChangable:
     SUPPORT_CHANNEL_URL = "t.me/ModernYar" # url form, not username
@@ -24,10 +30,10 @@ class ConfigVariableChangable:
         "6037-9999-9999-9999\n"
         "مجموعه مدرن یار"
     )
-    TEST_V2RAY_VOLUME = 300  # Mb
+    TEST_V2RAY_VOLUME = 1  # GB
     TEST_V2RAY_DEADLINE = 1 # Day
     TEST_V2RAY_LIMIT = 3 # Day
-    TEST_V2RAY_INBOUND = "vless tcp"
+    TEST_V2RAY_INBOUND = INBOUNDS[0]
     ACTIVE_DEACTIVE_TEST_V2RAY = True  # True -> Active, False -> DeActive
     ACTIVE_DEACTIVE_SELL_SERVICE = True  # True -> Active, False -> DeActive
     ACTIVE_DEACTIVE_DEPOSIT_CARD = True  # True -> Active, False -> DeActive

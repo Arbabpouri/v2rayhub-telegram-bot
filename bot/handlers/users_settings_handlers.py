@@ -177,12 +177,15 @@ async def get_user_info(event: Message) -> None:
             user = session.query(UserModel).filter_by(user_id=user).first()
             
             if user:
-                await event.reply(await user_info_str(user), buttons=InlineButtons.USER_SETTING)
+                await event.reply(user_info_str(user), buttons=InlineButtons.USER_SETTING)
                 delete_step(user_id=event.sender_id)
             
             else:
                 await event.reply(USER_NOT_EXIST, buttons=InlineButtons.CANCEL_ADMIN)
-        
+                
+    except Exception as e:
+        print(e)
+    
     finally:
         raise StopPropagation
 

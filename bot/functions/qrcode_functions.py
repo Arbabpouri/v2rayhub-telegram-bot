@@ -9,7 +9,8 @@ from settings.config import BG_QR_PATH
 async def make_qrcode(content: str):
     
     try:
-
+        file = BytesIO()
+        file.name = "qrcode.PNG"
         qr = qrcode.QRCode(
             version=1,
             error_correction=qrcode.constants.ERROR_CORRECT_H,
@@ -22,13 +23,13 @@ async def make_qrcode(content: str):
         qr_img = qr.make_image(fill_color="black", back_color="white").convert('RGBA')
 
         if not os.path.exists(BG_QR_PATH):
-            buffer = BytesIO()
-            qr_img.save(buffer, format="PNG")
-            return buffer.getvalue()
+            qr_img.save(file, format="PNG")
+            file.seek(0)
+            return file
 
         background = Image.open(BG_QR_PATH).convert('RGBA')
 
-        qr_size = int(min(background.size) * 0.6) 
+        qr_size = int(min(background.size) * 0.5) 
         qr_img = qr_img.resize((qr_size, qr_size))
 
         bg_w, bg_h = background.size
@@ -36,7 +37,9 @@ async def make_qrcode(content: str):
         pos = ((bg_w - qr_w) // 2, (bg_h - qr_h) // 2)
 
         background.paste(qr_img, pos, qr_img)
-        return background.tobytes()
+        background.save(file, format='PNG')
+        file.seek(0)
+        return file
     
     except Exception as e:
         print(e)

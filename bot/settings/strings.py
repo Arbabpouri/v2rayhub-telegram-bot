@@ -3,11 +3,10 @@ from models.channel_model import ChannelModel
 from models.deposit_model import DepositModel
 from models.user_model import UserModel
 from models.v2ray_models import V2rayPlansModel, V2rayServiceModel
-from settings.config import BOT_USERNAME, ConfigVariableChangable
+from settings.config import BOT_USERNAME, ConfigVariableChangable, INBOUNDS
 
-class DepositModel(): ...
 
-# region functions
+# region ⇩ STRING GENERATION FUNCTIONS ⇩
 
 def bot_stats(
     users: int, 
@@ -21,244 +20,266 @@ def bot_stats(
     v2ray_test_yesterday: int,
     v2ray_test_last_week: int,
     v2ray_test_last_month: int,    
-    ) -> str:
+) -> str:
     
-    best_users_str = [f'{i}__{user}__\n' for i, user in enumerate(best_users)]
-    best_users_str = "\n".join(best_users_str) 
+    best_users_str = "\n".join(
+        f"🏅 {i} ➤ __{user}__" 
+        for i, user in enumerate(best_users, 1)
+    )
     
     return (
-        f"**🫂 | تعداد کاربران : {users} .\n"
-        f"🔐 | تعداد کانال های قفل شده : {channels} .\n\n"
+        f"📊 **آمار سیستم**\n\n"
+        f"👥 تعداد کاربران: **{users} نفر**\n"
+        f"🔒 کانال‌های قفل شده: **{channels} کانال**\n\n"
         
-        "#برترین_کاربران 👇\n\n"
+        "🏆 **برترین کاربران**\n"
         f"{best_users_str}\n\n"
         
-        "-----------------------\n"        
-        "#آمار_فروش 👇\n\n"
+        "🛒 **آمار فروش V2ray**\n"
+        f"▫ امروز: **{sell_v2ray_service_today} سرویس**\n"
+        f"▫ دیروز: **{sell_v2ray_service_yesterday} سرویس**\n"
+        f"▫ هفته گذشته: **{sell_v2ray_service_last_week} سرویس**\n"
+        f"▫ ماه گذشته: **{sell_v2ray_service_last_month} سرویس**\n\n"
         
-        f"🛒 | تعداد فروش سرویس v2ray در امروز {sell_v2ray_service_today} عدد .\n"
-        f"🛒 | تعداد فروش سرویس v2ray در دیروز {sell_v2ray_service_yesterday} عدد .\n"
-        f"🛒 | تعداد فروش سرویس v2ray در هفته گذشته {sell_v2ray_service_last_week} عدد .\n"
-        f"🛒 | تعداد فروش سرویس v2ray در ماه گذشته {sell_v2ray_service_last_month} عدد .\n\n"
-        
-        "-----------------------\n" 
-        "#آمار_تست_داده_شده 👇\n\n"
-        
-        f"🦠 | تعداد کانفیگ تست داده شده در امروز {v2ray_test_today} عدد .\n"
-        f"🦠 | تعداد کانفیگ تست داده شده در دیروز {v2ray_test_yesterday} عدد .\n"
-        f"🦠 | تعداد کانفیگ تست داده شده در هفته گذشته {v2ray_test_last_week} عدد .\n"
-        f"🦠 | تعداد کانفیگ تست داده شده در ماه گذشته {v2ray_test_last_month} عدد .\n**"
+        "🧪 **آمار تست‌های فعال**\n"
+        f"▫ امروز: **{v2ray_test_today} تست**\n"
+        f"▫ دیروز: **{v2ray_test_yesterday} تست**\n"
+        f"▫ هفته گذشته: **{v2ray_test_last_week} تست**\n"
+        f"▫ ماه گذشته: **{v2ray_test_last_month} تست**"
     )
 
-def my_account(user: UserModel) -> str:
+def my_account_info(user: UserModel) -> str:
     return (
-        f"🔢 شناسه عددی : <code>{user.user_id}</code>\n\n"
-        f"💳 موجودی شما : {user.balance:,} تومان\n\n"
-        f"👥 تعداد زیر مجموعه های شما : {len(user.user_referrals)}"
+        f"👤 **پروفایل کاربری**\n\n"
+        f"🔢 شناسه: `{user.user_id}`\n"
+        f"💳 موجودی: **{user.balance:,} تومان**\n"
+        f"📊 زیرمجموعه‌ها: **{len(user.user_referrals)} نفر**"
     )
 
 def referral_banner(user_id: int) -> str:
     return (
-        "زیر مجموعه بگیر و پیشرفت کن ⚡👽\n\n"
-
-        "💰 با دعوت کردن دوستات هم تو جایزه بگیر هم اون\n\n"
-
-        f"🎁 به کاربرای جدید هم {ConfigVariableChangable.ENTRY_PRIZE:,} تومان هدیه خوش آمدگویی میده از دستش نده 🥳👇\n\n"
-
-        f"https://t.me/{BOT_USERNAME}/?start={user_id}"
+        "🚀 **سیستم زیرمجموعه‌گیری**\n\n"
+        "🎁 با دعوت از دوستانتان **هدیه نقدی** دریافت کنید!\n\n"
+        f"▫ مبلغ هدیه برای شما: **{ConfigVariableChangable.REFERRAL_BONUS:,} تومان**\n"
+        f"▫ هدیه کاربر جدید: **{ConfigVariableChangable.ENTRY_PRIZE:,} تومان**\n\n"
+        f"🔗 لینک دعوت شما:\n`https://t.me/{BOT_USERNAME}/?start={user_id}`"
     )
 
 def referral_reply(user: UserModel) -> str:
     return (
-        f"⚠️ بنر بالا را برای دوستانتان ارسال کنید و به ازای هر شخصی که با لینک شما در ربات عضو شود {ConfigVariableChangable.REFERRAL_BONUS:,} تومان اعتبار هدیه دریافت خواهید کرد.\n\n"
-
-        f"👥 تعداد زیرمجموعه شما: {len(user.user_referrals)}"
+        "📣 **راهنمای زیرمجموعه‌گیری**\n\n"
+        f"✅ به ازای هر دعوت موفق: **{ConfigVariableChangable.REFERRAL_BONUS:,} تومان**\n\n"
+        f"📈 تعداد زیرمجموعه‌های شما: **{len(user.user_referrals)} نفر**\n\n"
+        "⚠️ لینک خود را فقط در کانال‌های معتبر به اشتراک بگذارید"
     )
 
 def show_admins(admins: Iterable[UserModel]) -> str:
-    message = "👥 ادمین ها : \n\n"
-    for index, admin in enumerate(admins):
-        message += f"👤 <b>{index}</b> - <code>{admin.user_id}</code> \n"
-
-    return message
+    admins_list = "\n".join(
+        f"👮‍♂️ {idx+1} ➤ `{admin.user_id}`" 
+        for idx, admin in enumerate(admins)
+    )
+    return f"🔐 **لیست ادمین‌ها**\n\n{admins_list}"
 
 def message_sended(success_num: int) -> str:
-    return f"👥 پیام شما با موفقیت برای {success_num} نفر ارسال شد"
+    return f"✅ پیام با موفقیت به **{success_num} کاربر** ارسال شد"
 
 def channel_deleted(channel: ChannelModel) -> str:
     return (
-        "📌 کانال به مشخصات زیر به خاطر حذف ربات از ادمین ها دیلیت شد\n\n"
-        f"🔸 id : {channel.channel_id}\n"
-        f"🔸 title : {channel.channel_name}\n"
-        f"🔸 url : {channel.channel_url}\n"
+        "🗑 **حذف کانال**\n\n"
+        f"▫ آیدی: `{channel.channel_id}`\n"
+        f"▫ نام: {channel.channel_name}\n"
+        f"▫ لینک: {channel.channel_url}\n\n"
+        "⚠️ به دلیل حذف ربات از ادمین‌ها، این کانال از سیستم حذف شد"
     )
 
 def referral_bonus(invited_user_id: int, amount: int) -> str:
     return (
-        f"💰 کاربر عزیز شما زیر مجموعه جدید گرفتید به ایدی <code>{invited_user_id}</code> و مقدار {amount:,} به شما داده شد"
+        f"🎉 **هدیه زیرمجموعه جدید!**\n\n"
+        f"▫ کاربر دعوت شده: `{invited_user_id}`\n"
+        f"▫ مبلغ پاداش: **{amount:,} تومان**\n\n"
+        "💰 این مبلغ به موجودی شما افزوده شد"
     )
 
 def user_info(user: UserModel) -> str:
+    services = "\n".join([f"`{service.service_sub_url}`" for service in user.v2ray_services])
     return (
-        f"📌 کاربر با ایدی عددی : {user.user_id}\n"
-        f"💰 موجودی : {user.balance}\n"
-        f"⛓ تعداد زیر مجموعه : {len(user.users_referrals)}"
+        "👤 **اطلاعات کاربر**\n\n"
+        f"🔢 شناسه: `{user.user_id}`\n"
+        f"💵 موجودی: **{user.balance:,} تومان**\n"
+        f"🏭 تعداد فاکتور های ارسالی: **{len(user.factors)}**\n"
+        f"📈 زیرمجموعه‌ها: **{len(user.user_referrals)} نفر**\n\n"
+        f"💎 سرویس ها : \n\n"
+        f"{services}"
     )
 
 def increase_user_balance(value: float | int) -> str:
-    return f"🎈 کاربر گرامی مقدار {value:,} تومان توسط ادمین به حساب شما اضافه شد"
+    return f"💰 **افزایش موجودی**\n\nمبلغ **{value:,} تومان** به حساب شما افزوده شد"
 
 def reduce_user_balance(value: float | int) -> str:
-    return f"🎋 کاربر گرامی مقدار {value:,} تومان توسط ادمین از حساب شما کسر شد"
+    return f"📉 **کاهش موجودی**\n\nمبلغ **{value:,} تومان** از حساب شما کسر شد"
 
 def factor_geted(factor_id: str) -> str:
     return (
-        "♻ فاکتور شما دریافت شد\n"
-        f"🆔 شناسه پرداخت شما : __{factor_id}__\n"
-        "⌛ لطفا تا تایید یا رد توسط ادمین منتظر بمانید و در صورت پاسخ نگرفتن تا 24 ساعت, به پشتیبان اطلاع بدهید"
+        "📬 **فاکتور ثبت شد**\n\n"
+        f"🔢 شناسه پیگیری: `{factor_id}`\n\n"
+        "⏳ لطفاً تا بررسی توسط ادمین شکیبا باشید (حداکثر ۲۴ ساعت)\n"
+        "⚠️ در صورت تأخیر با پشتیبانی تماس بگیرید"
     )
     
 def send_factor_to_admin(factor: DepositModel) -> str:
-    text = (
-        "📌 فاکتور پرداخت\n\n"
-        
-        f"**👤 Name :** [{factor.account_name}](tg://user?id={factor.user_id})\n"
-        f"**🆔 UserName :** {factor.username}\n"
-        f"**💰 Amount :** {factor.amount:,}\n"
-        f"**📅 DateTime :** {factor.datetime}\n\n"
+    status_icon = "✅" if factor.status is True else "❌" if factor.status is False else "❓"
+    status_text = (
+        "تایید شده" if factor.status is True 
+        else "رد شده" if factor.status is False 
+        else "در انتظار بررسی"
     )
     
-    if factor.status is True:
-        text += (
-            "**🗿 Status :** Accepted ✅\n"
-            f"**👨‍💻 Accepted By Admin With User ID : ** __{factor.acc_or_reject_by_user_id}__"
-        )
-    elif factor.status is False:
-        text += (
-            "**👿 Status :** Rejected ❌\n"
-            f"**👨‍💻 Rejected By Admin With User ID : ** __{factor.acc_or_reject_by_user_id}__"
-        )
-    else:
-        text += (
-            "**🥶 Status :** Unknown 👽"
-        )
-    
-    return text
+    return (
+        "🧾 **فاکتور پرداخت**\n\n"
+        f"👤 کاربر: [{factor.account_name}](tg://user?id={factor.user_id})\n"
+        f"📛 نام کاربری: @{factor.username}\n"
+        f"💳 مبلغ: **{factor.amount:,} تومان**\n"
+        f"📅 زمان: {factor.datetime}\n\n"
+        f"🔄 وضعیت: {status_icon} **{status_text}**\n"
+        f"👨‍💻 توسط ادمین: `{factor.acc_or_reject_by_user_id}`"
+    )
 
 def factor_status_to_user(factor_id: str, is_accept: bool) -> str:
-    
-    return f"📌 فاکتور ارسالی شما با شناسه __{factor_id}__ توسط ادمین {'✔ تایید' if is_accept else '❌ رد'} شد"
+    status = "✅ تایید شد" if is_accept else "❌ رد شد"
+    return f"📌 وضعیت فاکتور `{factor_id}`:\n\n**{status}**"
 
 def plan_added(plan: V2rayPlansModel) -> str:
     return (
-        "💥 Plan Added\n\n"
-        
-        f"**🆔 Plan ID :** __{plan.plan_id}__\n"
-        f"**💯 Volume :** __{'نامحدود 😍' if plan.plan_volume == 0 else f'{plan.plan_volume:,} GB'}__\n"
-        f"**🔹 Deadline :** __{plan.plan_deadline}__ Day\n"
-        f"**🚫 Limit :** __{'بدون محدودیت 😍' if plan.plan_user_limit == 0 else f'{plan.plan_user_limit} Users'}__\n"
-        f"**💲 Price :** __{plan.plan_price:,}__ IRT"
+        "🆕 **پلن جدید افزوده شد**\n\n"
+        f"🔢 شناسه: `{plan.plan_id}`\n"
+        f"📦 حجم: **{'∞ نامحدود' if plan.plan_volume == 0 else f'{plan.plan_volume:,} گیگابایت'}**\n"
+        f"⏳ مدت: **{plan.plan_deadline} روز**\n"
+        f"👥 محدودیت کاربر: **{'♾ بدون محدودیت' if plan.plan_user_limit == 0 else f'{plan.plan_user_limit} کاربر'}**\n"
+        f"💲 قیمت: **{plan.plan_price:,} تومان**"
     )
 
 def expired_deadline_notif_after(service_id: str, after_day: int) -> str:
-    return f"**🔔 اطلاع رسانی: سرویس شما به شناسه : __{service_id}__ {after_day} روز است که منقضی شده است جهت تمدید اقدام کنید.**"
+    return f"⚠️ **توجه!**\nسرویس `{service_id}` **{after_day} روز پیش** منقضی شده است\n🔻 جهت تمدید فوری اقدام کنید"
 
 def expired_deadline_notif_before(service_id: str, before_day: int) -> str:
-    return f"**🔔 اطلاع رسانی: سرویس شما به شناسه : __{service_id}__ {before_day} روز دیگر منقضی میشود, جهت تمدید اقدام کنید.**"
+    return f"⏳ **هشدار انقضا!**\nسرویس `{service_id}` تا **{before_day} روز** دیگر منقضی میشود\n🔄 لطفاً نسبت به تمدید اقدام نمایید"
 
-def expired_deadline_notif(service_id: str, *args) -> str:
-    return f"**🔔 اطلاع رسانی: سرویس شما به شناسه : __{service_id}__ به دلیل عدم تمدید حذف شد.**"
+def expired_deadline_notif(service_id: str) -> str:
+    return f"🚫 **حذف سرویس!**\nسرویس `{service_id}` به دلیل عدم تمدید از سیستم حذف شد"
 
 def used_x_percent_volume(service_username: str, percent: int) -> str:
-    if 0 <= percent <= 99:
-        return f"**⚠️ شما __{percent}__ درصد حجم سرویس به شناسه __{service_username}__ را مصرف کرده اید, جهت تمدید اقدام کنید.**"
-    return f"**حجم سرویس به شناسه __{service_username}__ به اتمام رسید, جهت تمدید اقدام کنید.**"
+    if percent < 100:
+        return f"⚠️ **هشدار مصرف حجم!**\nسرویس `{service_username}`\n▫ مصرف شده: **{percent}%**\n🔄 جهت تمدید اقدام کنید"
+    return f"🚫 **اتمام حجم!**\nسرویس `{service_username}`\n▫ حجم کاملاً مصرف شد!\n🔻 فوراً تمدید کنید"
 
 def show_plans(plan: V2rayPlansModel) -> str:
      return (
-        "**📜 اطلاعات پلن انتخابی**\n\n"
-        
-        f"**🔋 حجم :** {'نامحدود' if plan.plan_volume == 0 else f'{plan.plan_volume} گیگابایت'}\n"
-        f"**📅 مدت زمان :** {plan.plan_deadline}\n"
-        f"**👥 محدودیت کاربر :** {'بدون محدودیت' if plan.plan_user_limit == 0 else f'{plan.plan_user_limit} کاربره'}\n"
-        f"**💲 قیمت :** {plan.plan_price:,} تومان\n\n"
-        
-        "**⚠ در صورت تایید روی دکمه زیر کلیک کنید**\n\n"
-        
-        f"🤖 @{BOT_USERNAME}"
+        "📝 **جزئیات پلن**\n\n"
+        f"📦 حجم: **{'♾ نامحدود' if plan.plan_volume == 0 else f'{plan.plan_volume} گیگابایت'}**\n"
+        f"⏳ مدت: **{plan.plan_deadline} روز**\n"
+        f"👥 محدودیت: **{'👤 بدون محدودیت' if plan.plan_user_limit == 0 else f'{plan.plan_user_limit} کاربر'}**\n"
+        f"💲 قیمت: **{plan.plan_price:,} تومان**\n\n"
+        "🔻 برای تأیید نهایی انتخاب خود، دکمه زیر را فشار دهید"
     )
      
-def created_v2ray_service(service: V2rayServiceModel) -> str:
+def show_v2ray_service(service: V2rayServiceModel, service_used_traffic_mb: int, service_status: str) -> str:
     return (
-        "**🎈 تبریک سرویس شما ساخته شد**\n\n"
-        
-        f"**🆔 شناسه :** __{service.service_id}__\n"
-        f"**👤 نام کاربری :** __{service.service_username}__\n"
-        f"**🔋 حجم :** {'نامحدود' if service.service_volume == 0 else f'{service.service_volume} گیگابایت'}\n"
-        f"**📅 انقضا :** {service.service_expire_time}\n"
-        f"**👥 محدودیت کاربر :** {'بدون محدودیت' if service.service_user_limit == 0 else f'{service.service_user_limit} کاربره'}\n"
-        f"**💲 قیمت :** {service.service_price:,} تومان\n\n"
-        
-        f"🤖 @{BOT_USERNAME}"
+        "🎉 **سرویس شما!**\n\n"
+        f"🔢 شناسه: `{service.service_username}`\n"
+        f"📦 حجم: **{'♾ نامحدود' if service.service_volume == 0 else f'{service.service_volume} گیگابایت'}**\n"
+        f"🍾 حجم مصرف شده : **{service_used_traffic_mb} مگابایت**\n"
+        f"📅 انقضا: {service.service_expire_time}\n"
+        f"👥 کاربران: **{'👤 بدون محدودیت' if service.service_user_limit == 0 else f'{service.service_user_limit} کاربر'}**\n"
+        f"🧪 حالت تست: {'✅ فعال' if service.is_test_service else '❌ غیرفعال'}\n"
+        f"🔗 لینک اتصال:\n`{service.service_sub_url}`\n"
+        f"🔢 وضعیت سرور : **{service_status}**\n"
+        f"💲 هزینه: {'🆓 رایگان' if service.service_price == 0 else f'{service.service_price:,} تومان'}\n\n"
+        "📣 جهت استفاده از سرویس، لینک فوق را در کلاینت خود وارد نمایید"
     )
 
-# endregion
+# endregion 
 
-# region variable
+# region ⇩ STATIC STRING VARIABLES ⇩
 
+ADMIN_PANEL = "🛠️ **پنل مدیریتی | دسترسی‌های ادمین**"
+CONTACT_US = "📩 **پشتیبانی فنی**\n\n▫️ جهت پیگیری تراکنش‌ها و مشکلات فنی پیام دهید"
+SELECT = "🔻 لطفاً گزینه مورد نظر را انتخاب نمایید"
+BACKED = "↩️ بازگشت به منوی قبلی"
+NEW_UPDATE = "🛠️ این قابلیت در آپدیت‌های آتی اضافه خواهد شد"
+CANCELED = "❌ عملیات با موفقیت لغو شد"
+DELETED = "🗑️ مورد با موفقیت حذف شد"
+ADDED = "✅ مورد با موفقیت افزوده شد"
+NO_YOU = "⛔ امکان انجام این عمل روی حساب خود وجود ندارد"
+IS_CREATOR = "👑 این کاربر سازنده ربات است"
+USER_EXIST = "⚠️ کاربر مورد نظر در لیست موجود است"
+USER_NOT_EXIST = "🔍 کاربر مورد نظر یافت نشد"
+ENTER_USER_ID = f"🔢 لطفاً شناسه عددی کاربر را وارد نمایید"
+ENTER_TEXT = f"📝 لطفاً متن مورد نظر را ارسال کنید"
+ENTER_VALUE = f"🔢 لطفاً مقدار عددی را وارد نمایید"
+ADD_CHANNEL = f"➕ برای افزودن کانال:\n1. ربات را ادمین کنید\n2. یک پیام از کانال فوروارد نمایید"
+ENTER_URL = f"🔗 لطفاً لینک معتبر را ارسال نمایید"
+PLEASE_START_BOT = "⚠️ کاربر باید ابتدا ربات را استارت کند"
+ENTER_NUMBER = "🔢 لطفاً فقط عدد وارد نمایید"
+BOT_NOT_ADMIN = "🤖 ربات در کانال مورد نظر ادمین نیست"
+ERROR = "⚠️ خطای سیستمی! لطفاً مجدداً تلاش نمایید"
+UPDATED = "🔄 اطلاعات با موفقیت بروزرسانی شد"
+TEXT_IS_LONG = "📜 حجم متن بیش از حد مجاز! لطفاً متن کوتاه‌تر ارسال نمایید"
+ENTER_MESSAGE = "✉️ لطفاً پیام خود را وارد نمایید"
+SENDING = "⏳ در حال ارسال پیام..."
+CHANNEL_ALREADY_EXIST = "⚠️ این کانال قبلاً در سیستم ثبت شده است"
+JOIN_TO_CHANNELS = "📢 برای ادامه فعالیت، لطفاً عضو کانال‌های زیر شوید:"
+NOT_SEND = "❌ ارسال ناموفق! (کاربر ربات را بلاک کرده است)"
+SENDED = "✅ پیام با موفقیت ارسال شد"
+NUMBER_FOR_DEPOSIT_CARD = "💳 مبلغ مورد نظر برای شارژ را به تومان وارد نمایید:"
+FACTOR_FOR_DEPOSIT_CARD = (
+    f"🧾 **روش واریز:**\n\n"
+    f"1. واریز **مبلغ دقیق** به کارت:\n`{ConfigVariableChangable.CARD_INFO}`\n"
+    f"2. ارسال تصویر فیش واریزی\n\n"
+    f"⚠️ بدون ارسال فیش، تراکنش تأیید نخواهد شد"
+)
+FACTOR_NOT_FOUND = "🔍 فاکتور مورد نظر یافت نشد"
+SEND_AMOUNT = "💵 لطفاً مبلغ مورد نظر را وارد نمایید:"
+ENTER_VOLUME = "📦 حجم سرویس را به گیگابایت وارد کنید (0 = نامحدود):"
+ENTER_USER_LIMIT = "👥 محدودیت کاربر را وارد نمایید (0 = نامحدود):"
+ENTER_DEADLINE = "⏳ مدت اعتبار سرویس را به روز وارد نمایید:"
+ENTER_LIMIT = "⌛ محدودیت زمانی استفاده را وارد نمایید (روز):"
+ENTER_PRICE = "💲 قیمت سرویس را به تومان وارد نمایید:"
+SELECT_PLAN = "📋 لطفاً پلن مورد نظر خود را انتخاب نمایید:"
+PLAN_NOT_FOUND = "🔍 پلن فعالی یافت نشد"
+DEACTIVE = "⛔ این سرویس موقتاً غیرفعال می‌باشد"
+LOW_BALANCE = "⚠️ موجودی حساب شما کافی نیست!\n▫ لطفاً ابتدا اقدام به شارژ حساب نمایید"
+TEST_DEADLINE_NOT_END = "⏳ سرویس تست قبلی شما هنوز فعال است!\n▫ پس از اتمام دوره مجدداً اقدام نمایید"
+ENTER_INBOUND = f"🌐 لطفاً اینباند را انتخاب نمایید:\n\n" + "\n".join([f"• `{inbound}`" for inbound in INBOUNDS])
+WAIT = "⏳ لطفاً چند لحظه صبر نمایید..."
+SELECT_SERVICE = "📋 لطفاً سرویس مورد نظر خود را انتخاب نمایید:"
+SERVICE_NOT_FOUND = "🔍 سرویسی برای نمایش ندارید, میتوانید سرویس تهیه کنید."
+# endregion 
 
-ADMIN_PANEL = "💢 به پنل ادمین خوش آمدید"
-CONTACT_US = "💬 تنها جهت پیگیری برداشتتان پیام دهید👇"
-SELECT = "⭕️ یک مورد را انتخاب کنید👇"
-BACKED = "🔙 بازگشتید"
-NEW_UPDATE = "💭 در اپدیت های بعدی اضافه میشود"
-CANCEL =  "📍 برای کنسل کردن از /cancel استفاده کنید"
-CANCELED = "❤ عملیات با موفقیت کنسل شد"
-DELETED = "❌ با موفقیت حذف شد"
-ADDED = "✅ با موفقیت اضافه شد"
-NO_YOU = "⛔ نمیتوانید روی خود کاری کنید"
-IS_CREATOR = "⛔ ایشان سازنده ربات است"
-USER_EXIST = "👤 این شخص در لیست وجود دارد"
-USER_NOT_EXIST = "👤 این شخص در لیست وجود ندارد, دقت کنید"
-ENTER_USER_ID = f"🔢 لطفا ایدی عددی را ارسال کنید\n\n{CANCEL}"
-ENTER_TEXT = f"📜 لطفا متن را ارسال کنید : \n\n{CANCEL}"
-ENTER_VALUE = f"📊 لطفا مقدار را وارد کنید : \n\n{CANCEL}"
-ADD_CHANNEL = f"📌 لطفا ابتدا ربات را در کانال ادمین کرده و سپس یک پیام از کانال برای ربات فورارد کنید \n\n {CANCEL}"
-ENTER_URL = f"🔑 لطفا لینک را ارسال کنید : \n\n{CANCEL}"
-PLEASE_START_BOT = "⚠ باید اول ربات را استارت کند"
-ENTER_NUMBER = "⛔ فقط مقدار عددی وارد کنید ⛔"
-BOT_NOT_ADMIN = "🤖 ربات ادمین نیست"
-ERROR = "⁉💔 مشکلی پیش امد لطفا مجدد تلاش کنید و اگر چندمین بار است این پیام را میبینید به برنامه نویس گزارش کنید"
-UPDATED = "💥 اپدیت شد"
-TEXT_IS_LONG = "❌ تعداد کاراکتر های ارسالی زیاد است لطفا کوتاه تر کنید"
-ENTER_MESSAGE = "💎 لطفا پیام خود را ارسال کنید"
-SENDING = "📌 درحال ارسال . . ."
-CHANNEL_ALREADY_EXIST = "⚠ این کانال وجود دارد لطفا کانال دیگری را ارسال کنید"
-JOIN_TO_CHANNELS = "⚠ برای فعالیت در ربات باید عضو کانال های زیر بشوید"
-NOT_SEND = "🧶 پیام ارسال نشد, احتمالا ربات را بلاک کرده است"
-SENDED = "✨ پیام با موفقیت ارسال شد"
-NUMBER_FOR_DEPOSIT_CARD = "💳 مقداری که میخواهید شارژ کنید را فقط به صورت عددی و به تومان وارد کنید."
-FACTOR_FOR_DEPOSIT_CARD = f"📸💳 لطفا مبلغ ذکر شده را به شماره کارت زیر ارسال کرده, سپس **اسکرین شات** واریزی را برای ما ارسال کنید\n\n{ConfigVariableChangable.CARD_INFO}\n"
-FACTOR_NOT_FOUND = "❌ این فاکتور در لیست فاکتور های ذخیره شده وجود ندارد"
-SEND_AMOUNT = "⚡ عالیه حالا مقداری که میخوای رو وارد کن"
-ENTER_VOLUME = "⚠ مقدار حجم را وارد کنید\n⚠ توجه کنید حجم به گیگابایت است\n🔥 در صورت نامحدود بودن حجم **0** را وارد کنید"
-ENTER_USER_LIMIT = "👥 لطفا محدودیت کاربر را وارد کنید\n🔥 در صورت نامحدود بودن تعداد کاربران **0** را وارد کنید"
-ENTER_DEADLINE = "💢 تعداد روز برای انقضا را وارد کنید"
-ENTER_LIMIT = "⌛ محدودیت استفاده را وارد کنید **به صورت تعداد روز**"
-ENTER_PRICE = "💲 قیمت را وارد کنید : "
-SELECT_PLAN = "📌 در این مرحله میتونید پلن مدنظرتونُ انتخاب کنید"
-PLAN_NOT_FOUND = "**🔍 متاسفانه پلنی برای نمایش وجود ندارد**"
-DEACTIVE = "**⛔ این بخش موقتا غیر فعال است**"
-LOW_BALANCE = "**💸 متاسفانه موجودی شما کافی نمیباشد, لطفا ابتدا حساب خود را شارژ کنید سپس مجدد درخواست دهید.**"
-# endregion
+# region ⇩ CONFIGURABLE STRINGS ⇩
 
-
-# region variable for change
 
 class StringsVariableChangable:
-    START_MENU = "🔹 سلام به ربات خوش اومدی, از منوی زیر انتخاب کن :"
-    RULES = "متن پیش فرض قوانین"
-    HELP = "متن پیش فرض راهنما"
-    MESSAGE_TO_SUPPORT_TEXT = "متن پیشفرض توجیح کاربر برای پیام به پشتیبانی"
+    START_MENU = (
+        "🌟 به سامانه مدیریت سرویس‌های V2Ray خوش آمدید!\n\n"
+        "▫️ جهت مشاهده امکانات از منوی زیر انتخاب نمایید:"
+    )
+    RULES = (
+        "📜 **قوانین استفاده**\n\n"
+        "1. هرگونه سوءاستفاده از سرویس ممنوع\n"
+        "2. مسئولیت استفاده بر عهده کاربر\n"
+        "3. محدودیت‌های فنی طبق پلن انتخابی اعمال می‌شود"
+    )
+    HELP = (
+        "🆘 **راهنمای سیستم**\n\n"
+        "• /start - راه‌اندازی ربات\n"
+        "⚠️ جهت مشاهده راهنمای کامل به کانال ما مراجعه نمایید"
+    )
+    MESSAGE_TO_SUPPORT_TEXT = (
+        "📩 **ارتباط با پشتیبانی**\n\n"
+        "▫️ پیام خود را در قالب زیر ارسال نمایید:\n"
+        "• موضوع: [عنوان درخواست]\n"
+        "• شرح مشکل: [توضیح کامل]\n\n"
+        "🕒 زمان پاسخگویی: حداکثر 24 ساعت"
+    )
 
-# endregion
+# endregion 

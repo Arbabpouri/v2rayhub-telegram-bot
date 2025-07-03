@@ -43,7 +43,7 @@ async def show_admins(event: CallbackQuery.Event) -> None:
         
         with SessionLocal() as session:
             admins = session.query(UserModel).filter_by(is_admin=True).all()
-            await event.edit(string_show_admins(admins=admins), buttons=InlineButtons.back_to(BackToEnum.ADMIN_SETTING), parse_mode='html')
+            await event.edit(string_show_admins(admins=admins), buttons=InlineButtons.back_to(BackToEnum.ADMIN_SETTING))
         
     finally:
         raise StopPropagation

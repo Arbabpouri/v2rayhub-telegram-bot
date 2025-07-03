@@ -14,12 +14,14 @@ from functions.filters_functions import (
     filter_delete_v2ray_plan,
     filter_show_v2ray_plan,
     filter_add_v2ray_plan_get_user_limit,
+    filter_set_test_v2ray_inbound,
 )
 from functions.step_functions import set_step, delete_step, get_user_step, Parts
 from settings.client import client
 from settings.database import SessionLocal, ConfigsModel, V2rayPlansModel
 from settings.config import ConfigVariableChangable
 from settings.strings import (
+    ENTER_INBOUND,
     ENTER_DEADLINE,
     ENTER_LIMIT,
     ENTER_VOLUME, 
@@ -107,7 +109,8 @@ async def change_invound_test_v2ray(event: CallbackQuery.Event) -> None:
     
     try:
         
-        await event.answer("دندون رو جیگر بزار", alert=True)
+        set_step(event.sender_id, Parts.CHANGE_INBOUND_TEST_V2RAY)
+        await event.edit(ENTER_INBOUND, buttons=InlineButtons.CANCEL_ADMIN)
         
     finally:
         raise StopPropagation
@@ -265,6 +268,29 @@ async def change_volume_test_v2ray(event: Message) -> None:
             config = session.query(ConfigsModel).first()
             config.test_v2ray_volume = num
             ConfigVariableChangable.TEST_V2RAY_VOLUME = num
+            session.commit()
+            
+        await event.reply(UPDATED, buttons=InlineButtons.TEST_V2RAY_SETTING)
+        
+    except:
+        await event.reply(ERROR, buttons=InlineButtons.TEST_V2RAY_SETTING)
+        
+    finally:
+        
+        delete_step(user_id=event.sender_id)
+        raise StopPropagation
+
+
+# NewMessage handler, change deadline in test v2ray
+@client.on(event=NewMessage(incoming=True, func=filter_set_test_v2ray_inbound))
+async def change_inbound_test_v2ray(event: Message) -> None:
+    
+    try:
+        
+        with SessionLocal() as session:
+            config = session.query(ConfigsModel).first()
+            config.test_v2ray_inbound = event.message.message
+            ConfigVariableChangable.TEST_V2RAY_INBOUND = event.message.message
             session.commit()
             
         await event.reply(UPDATED, buttons=InlineButtons.TEST_V2RAY_SETTING)

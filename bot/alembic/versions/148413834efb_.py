@@ -1,8 +1,8 @@
 """empty message
 
-Revision ID: 54ebf8b5bd6c
+Revision ID: 148413834efb
 Revises: 
-Create Date: 2025-07-01 14:50:13.235701
+Create Date: 2025-07-03 11:09:13.156923
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '54ebf8b5bd6c'
+revision: str = '148413834efb'
 down_revision: Union[str, None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -94,8 +94,11 @@ def upgrade() -> None:
     sa.Column('service_is_deleted', sa.Boolean(), nullable=False),
     sa.Column('service_price', sa.Float(), nullable=False),
     sa.Column('service_sub_url', sa.String(), nullable=False),
+    sa.Column('qrcode_sub', sa.LargeBinary(), nullable=True),
     sa.Column('is_test_service', sa.Boolean(), nullable=False),
     sa.Column('expired_notification_number', sa.Integer(), nullable=False),
+    sa.Column('end_volume_notification', sa.Boolean(), nullable=False),
+    sa.Column('used_80_percent_volume_notification', sa.Boolean(), nullable=False),
     sa.Column('user_id', sa.Integer(), nullable=False),
     sa.Column('id', sa.Integer(), nullable=False),
     sa.ForeignKeyConstraint(['user_id'], ['users.user_id'], ),

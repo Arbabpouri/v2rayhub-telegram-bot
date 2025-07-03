@@ -40,7 +40,7 @@ class MarzbanClient:
                 inbounds=marzban_schemas.Inbounds(vless=vless_inbounds, vmess=vmess_inbounds)
             )
         
-            async with httpx.AsyncClient() as httpx_client:
+            async with httpx.AsyncClient(follow_redirects=True) as httpx_client:
                 
                 create_user_response = await httpx_client.post(
                     url=self.__user_url,
@@ -51,10 +51,7 @@ class MarzbanClient:
                 if create_user_response.status_code != 200:
                     return None
                 
-                response_schemas = marzban_schemas.UserRead(**create_user_response.json())
-                
-                print(response_schemas)
-                
+                response_schemas = marzban_schemas.UserRead(**create_user_response.json())                
                 return response_schemas
         
         except Exception as e:
@@ -64,21 +61,17 @@ class MarzbanClient:
         
         try:
             
-            async with httpx.AsyncClient() as httpx_client:
+            async with httpx.AsyncClient(follow_redirects=True) as httpx_client:
                 
                 get_user_response = await httpx_client.get(
                     url=self.__user_url + username,
                     headers=self.__headers,
                 )
-                
                 if get_user_response.status_code != 200:
                     return None
                 
                 response_schemas = marzban_schemas.UserRead(**get_user_response.json())
-                print(response_schemas)
-                
                 return response_schemas
-        
         
         except Exception as e:
             print(e)
@@ -112,7 +105,7 @@ class MarzbanClient:
                 inbounds=marzban_schemas.Inbounds(vless=vless_inbounds, vmess=vmess_inbounds)
             )
         
-            async with httpx.AsyncClient() as httpx_client:
+            async with httpx.AsyncClient(follow_redirects=True) as httpx_client:
                 
                 modify_user_response = await httpx_client.post(
                     url=self.__user_url + username,
@@ -137,7 +130,7 @@ class MarzbanClient:
         try:
             
             
-            async with httpx.AsyncClient() as httpx_client:
+            async with httpx.AsyncClient(follow_redirects=True) as httpx_client:
                 
                 get_user_response = await httpx_client.delete(
                     url=self.__user_url + username,

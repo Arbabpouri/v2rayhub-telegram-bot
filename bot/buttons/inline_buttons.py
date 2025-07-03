@@ -2,7 +2,7 @@ from telethon import Button
 from typing import Iterable
 from enum import IntEnum
 from models import ChannelModel
-from models.v2ray_models import V2rayPlansModel
+from models.v2ray_models import V2rayPlansModel, V2rayServiceModel
 from settings.config import ConfigVariableChangable
 
 # All Inline Button Data
@@ -47,6 +47,7 @@ class InlineButtonsData:
     BACK_TO_ADMIN = b"BACK_TO_ADMIN"
     BACK_TO_ADMIN_SETTING = b"BACK_TO_ADMIN_SETTING"
     BACK_TO_CONFIGS_SETTING = b"BACK_TO_CONFIGS_SETTING"
+    BACK_TO_SHOW_SERVICES = b"BACK_TO_SHOW_SERVICES"
     TEST_V2RAY_SETTING = b"TEST_V2RAY_SETTING"
     CANCEL_ADMIN = b"CANCEL_ADMIN"
     CANCEL_USER = b"CANCEL_USER"
@@ -65,7 +66,15 @@ class InlineButtonsData:
     BACK_TO_BUY_PLANS = b"BACK_TO_BUY_PLANS"
     BUY_V2RAY_SERVICE = b"BUY_V2RAY_SERVICE_"
     ACC_BUY_V2RAY_SERVICE = b"ACC_BUY_V2RAY_SERVICE_"
+    SELECT_V2RAY_SERVICE = b"SELECT_V2RAY_SERVICE_"
+    EXTENSION_SERVICE = b"EXTENSION_SERVICE_"
+    SELECT_PLAN_EXTENSION_SERVICE = b"SELECT_PLAN_EXTENSION_SERVICE_"
+    ACC_EXTENSION_V2RAY_SERVICE = b"ACC_EXTENSION_V2RAY_SERVICE_"
     
+    acc_extension_v2ray_service = lambda service_id, plan_id: f"{InlineButtonsData.ACC_EXTENSION_V2RAY_SERVICE.decode()}{service_id}_{plan_id}".encode()
+    select_plan_extension_service = lambda service_id, plan_id: f"{InlineButtonsData.SELECT_PLAN_EXTENSION_SERVICE.decode()}{service_id}_{plan_id}".encode()
+    extension_service = lambda service_id: f"{InlineButtonsData.EXTENSION_SERVICE.decode()}{service_id}".encode()
+    select_v2ray_service = lambda service_id: f"{InlineButtonsData.SELECT_V2RAY_SERVICE.decode()}{service_id}".encode()
     acc_buy_v2ray_service = lambda plan_id: f"{InlineButtonsData.ACC_BUY_V2RAY_SERVICE.decode()}{plan_id}".encode()
     buy_v2ray_service = lambda plan_id: f"{InlineButtonsData.BUY_V2RAY_SERVICE.decode()}{plan_id}".encode()
     show_v2ray_plans = lambda plan_id: f"{InlineButtonsData.SHOW_V2RAY_PLANS.decode()}{plan_id}".encode()
@@ -124,12 +133,13 @@ class InlineButtonString:
     PLANS_SHOW_DELETE = "⚠ | نمایش و حذف سرویس ها"
     DELETE_PLAN = "❌ | حذف پلن"
     UNLIMITED = "🔥 بدون محدودیت (نامحدود)"
+    EXTENSION_SERVICE = "🔁 تمدید سرویس"
     ACTIVE_DEACTIVE_BUTTONS_PANEL = "📌 | فعال/غیرفعال کردن بخش ها"
     ACTIVE_DEACTIVE_TEST_V2RAY = lambda is_active:  f"🦠 تست v2ray {'✅' if is_active else '❌'}"
     ACTIVE_DEACTIVE_SELL_SERVICE = lambda is_active:  f"🛍 فروش سرویس {'✅' if is_active else '❌'}"
     ACTIVE_DEACTIVE_DEPOSIT_CARD = lambda is_active:  f"💳 شارژ حساب با کارت {'✅' if is_active else '❌'}"
     
-    
+
     @staticmethod
     def show_plan(plan: V2rayPlansModel) -> str:
         text = "✈|"
@@ -138,6 +148,14 @@ class InlineButtonString:
         text += f"{plan.plan_deadline} روزه|{plan.plan_price:,} تومان"
         return text
             
+            
+    @staticmethod
+    def show_service(service: V2rayServiceModel) -> str:
+        text = "✨|"
+        text += f"{service.service_volume} گیگ|" if service.service_volume else "نامحدود|"
+        text += f"{service.service_user_limit} کاربره|" if service.service_user_limit else "بدون محدودیت|"
+        text += f"{(service.service_expire_time - service.service_created_time).days} روزه|{service.service_price:,} تومان"
+        return text
 
 # all backs enum, using for InlineButtons.back_to
 class BackToEnum(IntEnum):
@@ -147,6 +165,7 @@ class BackToEnum(IntEnum):
     V2RAY_MANAGMENT_PANEL = 3
     V2RAY_PLANS_SETTING = 4
     BUY_PLANS = 5
+    SHOW_SERVICES = 6
     
 
 # All Inline Button
@@ -212,6 +231,10 @@ class InlineButtons:
             case BackToEnum.BUY_PLANS:
                 text = InlineButtonString.BACK
                 data = InlineButtonsData.BACK_TO_BUY_PLANS
+            
+            case BackToEnum.SHOW_SERVICES:
+                text = InlineButtonString.BACK
+                data = InlineButtonsData.BACK_TO_SHOW_SERVICES
             
             case _:
                 text = InlineButtonString.BACK
@@ -303,6 +326,69 @@ class InlineButtons:
             ),
         )
 
+    
+    @staticmethod
+    def show_services(services: Iterable[V2rayServiceModel]):
+        buttons = []
+        
+        for service in services:
+            buttons.append(
+                (
+                    Button.inline(text=InlineButtonString.show_service(service=service), data=InlineButtonsData.select_v2ray_service(service.id)),
+                )
+            )
+        
+        return buttons
+
+
+    @staticmethod
+    def service_works(service_id: int):
+        return (
+            (
+                Button.inline(text=InlineButtonString.EXTENSION_SERVICE, data=InlineButtonsData.extension_service(service_id)),
+            ),
+            (
+                InlineButtons.back_to(BackToEnum.SHOW_SERVICES),
+            ),
+        )
+
+
+    @staticmethod
+    def show_plans_extension_service(plans: Iterable[V2rayPlansModel], service_id: int):
+        buttons = []
+        
+        for plan in plans:
+            buttons.append(
+                (
+                    Button.inline(
+                        text=InlineButtonString.show_plan(plan=plan), 
+                        data=InlineButtonsData.select_plan_extension_service(service_id=service_id, plan_id=plan.id)
+                    ),
+                )
+            )
+        
+        buttons.append(
+            (
+                InlineButtons.back_to(BackToEnum.SHOW_SERVICES),
+            ),
+        )
+        
+        return buttons
+        
+
+    @staticmethod
+    def acc_extension_v2ray_service(service_id: int, plan_id: int):
+        return (
+            (
+                Button.inline(
+                    text=InlineButtonString.ACC, 
+                    data=InlineButtonsData.acc_extension_v2ray_service(service_id=service_id, plan_id=plan_id)
+                ),
+            ),
+            (
+                InlineButtons.back_to(BackToEnum.SHOW_SERVICES),  
+            ),
+        )
 
     ADMIN_PANEL = (
         (
@@ -481,5 +567,3 @@ class InlineButtons:
     MESSAGE_TO_SUPPORT = (
         Button.inline(text=InlineButtonString.I_UNDERSTAND, data=InlineButtonsData.MESSAGE_TO_SUPPORT_CONFIRM_RULES),
     )
-
-

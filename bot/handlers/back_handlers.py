@@ -3,9 +3,10 @@
 from telethon.events import CallbackQuery, NewMessage, StopPropagation
 from buttons.inline_buttons import InlineButtons, InlineButtonsData
 from buttons.text_buttons import TextButtons, TextButtonsString
-from settings.strings import BACKED
-from functions.filters_functions import filter_admin_move
+from settings.strings import BACKED, SERVICE_NOT_FOUND, SELECT_SERVICE
+from functions.filters_functions import filter_admin_move, filter_user_move
 from settings.client import client
+from settings.database import SessionLocal, V2rayServiceModel
 
 # endregion
 
@@ -47,6 +48,28 @@ async def back_to_bot_setting(event: CallbackQuery.Event) -> None:
     finally:
         raise StopPropagation
     
+
+# CallbackQuery handler, back to show services
+@client.on(event=CallbackQuery(data=InlineButtonsData.BACK_TO_SHOW_SERVICES, func=filter_user_move))
+async def back_to_show_services(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        await event.delete()
+        
+        with SessionLocal() as session:
+            
+            services = session.query(V2rayServiceModel).filter_by(service_is_deleted=False).all()
+            
+            if not services:
+                await event.respond(SERVICE_NOT_FOUND, buttons=TextButtons.START_MENU)
+                raise StopPropagation
+            
+            await event.respond(SELECT_SERVICE, buttons=InlineButtons.show_services(services=services))    
+    
+    finally:
+        raise StopPropagation
+ 
 
 # endregion
 

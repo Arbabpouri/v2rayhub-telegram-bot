@@ -5,7 +5,7 @@ from models import UserModel
 from settings.database import SessionLocal
 from functions.step_functions import get_user_step, Parts
 from buttons.inline_buttons import InlineButtonsData
-from settings.config import FACTORS_CHANNEL_ID
+from settings.config import FACTORS_CHANNEL_ID, INBOUNDS
 
 # endregion
 
@@ -268,6 +268,17 @@ async def filter_reject_factor(event) -> bool:
         await user_is_admin(event.sender_id)
     )
 
+async def filter_set_test_v2ray_inbound(event) -> bool:
+    if not event.is_private:
+        return False
+    user_step = get_user_step(event.sender_id)
+    return (
+        user_step and
+        user_step.step == Parts.CHANGE_INBOUND_TEST_V2RAY and 
+        event.message.message in INBOUNDS and
+        await user_is_admin(event.sender_id)
+    )
+
 async def filter_set_test_v2ray_volume(event) -> bool:
     if not event.is_private:
         return False
@@ -335,7 +346,7 @@ async def filter_add_v2ray_plan_get_price(event) -> bool:
     return (
         user_step and
         user_step.step == Parts.ADD_V2RAY_PLAN_GET_PRICE and 
-        await user_is_admin(event.sender_id)
+        await user_is_admin(user_id=event.sender_id)
     )
 
 async def filter_delete_v2ray_plan(event) -> bool:
@@ -362,6 +373,31 @@ async def filter_acc_buy_v2ray_plan(event) -> bool:
         await filter_user_move(event) and                              
         str(event.data.decode()).startswith(InlineButtonsData.ACC_BUY_V2RAY_SERVICE.decode())
     )
+
+async def filter_select_v2ray_service(event) -> bool:
+    return (
+        await filter_user_move(event) and                              
+        str(event.data.decode()).startswith(InlineButtonsData.SELECT_V2RAY_SERVICE.decode())
+    )
+
+async def filter_show_plans_extension_service(event) -> bool:
+    return (
+        await filter_user_move(event) and                              
+        str(event.data.decode()).startswith(InlineButtonsData.EXTENSION_SERVICE.decode())
+    )
+
+async def filter_select_plan_extension_service(event) -> bool:
+    return (
+        await filter_user_move(event) and                              
+        str(event.data.decode()).startswith(InlineButtonsData.SELECT_PLAN_EXTENSION_SERVICE.decode())
+    )
+
+async def filter_acc_plan_extension_service(event) -> bool:
+    return (
+        await filter_user_move(event) and                              
+        str(event.data.decode()).startswith(InlineButtonsData.ACC_EXTENSION_V2RAY_SERVICE.decode())
+    )
+
 
 
 # endregion
