@@ -50,10 +50,12 @@ def bot_stats(
 
 def my_account_info(user: UserModel) -> str:
     return (
-        f"👤 **پروفایل کاربری**\n\n"
+        "👤 **پروفایل کاربر**\n\n"
         f"🔢 شناسه: `{user.user_id}`\n"
-        f"💳 موجودی: **{user.balance:,} تومان**\n"
-        f"📊 زیرمجموعه‌ها: **{len(user.user_referrals)} نفر**"
+        f"💵 موجودی: **{user.balance:,} تومان**\n"
+        f"🏭 تعداد فاکتور های ارسالی: **{len(user.factors)}**\n"
+        f"📈 زیرمجموعه‌ها: **{len(user.user_referrals)} نفر**\n"
+        f"💎 تعداد سرویس ها : **{len(user.v2ray_services)}**"
     )
 
 def referral_banner(user_id: int) -> str:

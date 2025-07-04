@@ -65,7 +65,7 @@ async def test_service(event: Message) -> None:
         
         if not ConfigVariableChangable.ACTIVE_DEACTIVE_TEST_V2RAY:
             await event.reply(DEACTIVE, buttons=TextButtons.START_MENU)
-            raise StopPropagation
+            return
         
         time_now = datetime.now()
         
@@ -79,7 +79,7 @@ async def test_service(event: Message) -> None:
             
             if user_test_service:
                 await event.reply(TEST_DEADLINE_NOT_END, buttons=TextButtons.START_MENU)
-                raise StopPropagation
+                return
         
             wait_message = await event.reply(WAIT)
 
@@ -115,7 +115,7 @@ async def test_service(event: Message) -> None:
             
             if not create_service:
                 await event.reply(ERROR, buttons=TextButtons.START_MENU)
-                raise StopPropagation
+                return
             
             service.service_sub_url = create_service.subscription_url
             qrcode = await make_qrcode(create_service.subscription_url)
@@ -160,7 +160,7 @@ async def buy_service(event: Message) -> None:
         
         if not ConfigVariableChangable.ACTIVE_DEACTIVE_SELL_SERVICE:
             await event.reply(DEACTIVE, buttons=TextButtons.START_MENU)
-            raise StopPropagation
+            return
         
         with SessionLocal() as session:
             plans = session.query(V2rayPlansModel).all()
@@ -181,11 +181,11 @@ async def my_services(event: Message) -> None:
         
         with SessionLocal() as session:
             
-            services = session.query(V2rayServiceModel).filter_by(service_is_deleted=False).all()
+            services = session.query(V2rayServiceModel).filter_by(service_is_deleted=False, user_id=event.sender_id).all()
             
             if not services:
                 await event.reply(SERVICE_NOT_FOUND, buttons=TextButtons.START_MENU)
-                raise StopPropagation
+                return
             
             await event.reply(SELECT_SERVICE, buttons=InlineButtons.show_services(services=services))    
         

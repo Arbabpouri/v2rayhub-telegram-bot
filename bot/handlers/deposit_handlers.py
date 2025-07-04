@@ -108,7 +108,7 @@ async def deposit_with_card(event: Message) -> None:
         
         if not ConfigVariableChangable.ACTIVE_DEACTIVE_DEPOSIT_CARD:
             await event.reply(DEACTIVE, buttons=TextButtons.DEPOSIT_PLAN)
-            raise StopPropagation
+            return
         
         set_step(event.sender_id, Parts.GET_NUMBER_FOR_DEPOSIT_CARD)
         await event.reply(NUMBER_FOR_DEPOSIT_CARD, buttons=TextButtons.CANCEL_USER)

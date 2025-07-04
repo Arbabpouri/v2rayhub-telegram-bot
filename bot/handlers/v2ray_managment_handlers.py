@@ -167,7 +167,7 @@ async def v2ray_plans_delete(event: CallbackQuery.Event) -> None:
             
             if not plan:
                 await event.edit(UPDATED, buttons=InlineButtons.V2RAY_MANAGMENT)
-                raise StopPropagation
+                return
             
             session.delete(plan)
             session.commit()
@@ -193,7 +193,7 @@ async def v2ray_plans_show(event: CallbackQuery.Event) -> None:
             
             if not plan:
                 await event.edit(UPDATED, buttons=InlineButtons.V2RAY_MANAGMENT)
-                raise StopPropagation
+                return
             
             await event.answer(InlineButtonString.show_plan(plan=plan), alert=True)
     

@@ -24,8 +24,6 @@ from settings.strings import (
 from functions.qrcode_functions import make_qrcode
 from functions.step_functions import Parts, set_step, delete_step
 from functions.filters_functions import (
-    filter_user_move,
-    filter_admin_move,
     filter_buy_v2ray_plan,
     filter_acc_buy_v2ray_plan,
     filter_select_v2ray_service,
@@ -47,7 +45,7 @@ async def buy_v2ray_plan(event: CallbackQuery.Event) -> None:
         plan_id = str(event.data.decode()).replace(InlineButtonsData.BUY_V2RAY_SERVICE.decode(), '')
         
         if not plan_id.isnumeric():
-            raise StopPropagation
+            return
         
         plan_id = int(plan_id)
             
@@ -57,7 +55,7 @@ async def buy_v2ray_plan(event: CallbackQuery.Event) -> None:
             
             if not plan:
                 await event.edit(PLAN_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.BUY_PLANS))
-                raise StopPropagation
+                return
             
             await event.edit(show_plans(plan), buttons=InlineButtons.buy_plan_buttons(plan_id=plan.id))
     
@@ -79,7 +77,7 @@ async def acc_buy_v2ray_plan(event: CallbackQuery.Event) -> None:
         plan_id = str(event.data.decode()).replace(InlineButtonsData.ACC_BUY_V2RAY_SERVICE.decode(), '')
         
         if not plan_id.isnumeric():
-            raise StopPropagation
+            return
         
         plan_id = int(plan_id)
             
@@ -89,7 +87,7 @@ async def acc_buy_v2ray_plan(event: CallbackQuery.Event) -> None:
             
             if not plan:
                 await event.edit(PLAN_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.BUY_PLANS))
-                raise StopPropagation
+                return
 
             user = session.query(UserModel).filter_by(user_id=event.sender_id).first()
             
@@ -97,7 +95,7 @@ async def acc_buy_v2ray_plan(event: CallbackQuery.Event) -> None:
                 
                 await event.delete()
                 await event.respond(LOW_BALANCE, buttons=TextButtons.DEPOSIT_PLAN)
-                raise StopPropagation
+                return
             
             wait_message = await event.respond(WAIT)
             
@@ -126,7 +124,7 @@ async def acc_buy_v2ray_plan(event: CallbackQuery.Event) -> None:
             
             if not create_service:
                 await event.edit(ERROR, buttons=InlineButtons.back_to(BackToEnum.BUY_PLANS))
-                raise StopPropagation
+                return
             
             
             qrcode = await make_qrcode(create_service.subscription_url)
@@ -176,7 +174,7 @@ async def select_v2ray_service(event: CallbackQuery.Event) -> None:
         service_id = str(event.data.decode()).replace(InlineButtonsData.SELECT_V2RAY_SERVICE.decode(), '')
         
         if not service_id.isnumeric():
-            raise StopPropagation
+            return
         
         service_id = int(service_id)
             
@@ -186,7 +184,7 @@ async def select_v2ray_service(event: CallbackQuery.Event) -> None:
             
             if not service:
                 await event.edit(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
-                raise StopPropagation
+                return
             
             marzban_client = MarzbanClient()
             service_info = await marzban_client.get_user(username=service.service_username)
@@ -226,7 +224,7 @@ async def show_plans_extension_service(event: CallbackQuery.Event) -> None:
         service_id = str(event.data.decode()).replace(InlineButtonsData.EXTENSION_SERVICE.decode(), '')
         
         if not service_id.isnumeric():
-            raise StopPropagation
+            return
         
         service_id = int(service_id)
             
@@ -236,7 +234,7 @@ async def show_plans_extension_service(event: CallbackQuery.Event) -> None:
             
             if not service:
                 await event.respond(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
-                raise StopPropagation
+                return
             
             plans = session.query(V2rayPlansModel)
             
@@ -247,7 +245,7 @@ async def show_plans_extension_service(event: CallbackQuery.Event) -> None:
             
             if not plans:
                 await event.respond(PLAN_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
-                raise StopPropagation
+                return
             
             await event.respond(SELECT_PLAN, buttons=InlineButtons.show_plans_extension_service(plans, service_id=service_id))
     
@@ -267,7 +265,7 @@ async def select_plan_extension_service(event: CallbackQuery.Event) -> None:
         service_id, plan_id = str(event.data.decode()).replace(InlineButtonsData.SELECT_PLAN_EXTENSION_SERVICE.decode(), '').split("_")
         
         if not service_id.isnumeric() or not plan_id.isnumeric():
-            raise StopPropagation
+            return
         
         service_id = int(service_id)
         plan_id = int(plan_id)
@@ -278,13 +276,13 @@ async def select_plan_extension_service(event: CallbackQuery.Event) -> None:
             
             if not service:
                 await event.edit(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
-                raise StopPropagation
+                return
             
             plan = session.query(V2rayPlansModel).filter_by(id=plan_id).first()
             
             if not plan:
                 await event.edit(PLAN_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
-                raise StopPropagation
+                return
             
             await event.edit(show_plans(plan=plan), buttons=InlineButtons.acc_extension_v2ray_service(service_id=service_id, plan_id=plan_id))
     
@@ -304,7 +302,7 @@ async def acc_plan_extension_service(event: CallbackQuery.Event) -> None:
         service_id, plan_id = str(event.data.decode()).replace(InlineButtonsData.ACC_EXTENSION_V2RAY_SERVICE.decode(), '').split("_")
         
         if not service_id.isnumeric() or not plan_id.isnumeric():
-            raise StopPropagation
+            return
         
         service_id = int(service_id)
         plan_id = int(plan_id)
@@ -315,25 +313,25 @@ async def acc_plan_extension_service(event: CallbackQuery.Event) -> None:
             
             if not service:
                 await event.edit(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
-                raise StopPropagation
+                return
             
             plan = session.query(V2rayPlansModel).filter_by(id=plan_id).first()
             
             if not plan:
                 await event.edit(PLAN_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
-                raise StopPropagation
+                return
             
             user = session.query(UserModel).filter_by(user_id=event.sender_id).first()
             
             if user.balance < plan.plan_price:
                 await event.delete()
                 await event.respond(LOW_BALANCE, buttons=TextButtons.DEPOSIT_PLAN)
-                raise StopPropagation
+                return
             
             user.balance -= plan.plan_price
             service.service_expire_time += timedelta(days=plan.plan_deadline)
             service.service_volume += plan.plan_volume
-            service.service_user_limit = max(service.service_user_limit, plan.plan_user_limit)
+            service.service_user_limit = 0 if min(service.service_user_limit, plan.plan_user_limit) == 0 else max(service.service_user_limit, plan.plan_user_limit)
             
             marzban_client = MarzbanClient()
             
@@ -347,7 +345,7 @@ async def acc_plan_extension_service(event: CallbackQuery.Event) -> None:
             if not modify_service:
                 await event.delete()
                 await event.reply(ERROR, buttons=TextButtons.START_MENU)
-                raise StopPropagation
+                return
             
             session.commit()
             
