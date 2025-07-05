@@ -2,18 +2,18 @@ from telethon import Button
 
 
 class TextButtonsString:
-    MY_ACCOUNT = "🔐 حساب من"
+    MY_ACCOUNT = "🗃 حساب کاربری"
     MY_SERVICES = "📦 سرویس های من"
     BUY_V2RAY_SERVICE = "🛒 خرید سرویس"
     TEST_SERVICE = "🧪 تست رایگان"
-    DEPOSIT_PANEL = "💰 افزایش موجودی"
+    DEPOSIT_PANEL = "• 💵 + افزایش موجودی"
     RULES = "⚖️ قوانین"
     HELP = "🕵️‍♂️ راهنما"
     CONTACT_US = "☎️ پشتیبانی"
-    REFERRAL = "👥 زیر مجموعه گیری"
+    REFERRAL = "• 👤 دعوت دوستان"
     BACK_TO_START = "🔙 بازگشت به منو"
     DEPOSIT_WITH_CARD = "💳 کارت به کارت"
-    CANCEL_USER = "🏠"
+    CANCEL_USER = "🏠 بازگشت به منوی اصلی"
 
 
 class TextButtons:

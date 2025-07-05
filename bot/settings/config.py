@@ -4,7 +4,6 @@
 SESSION_NAME = "v2rayhub"
 API_ID = 123
 API_HASH = ""
-BOT_TOKEN = ""
 BOT_USERNAME = "BaseTelegramBot"  # Without @, example: BaseTelegramBot
 DEFAULT_ADMINS_USER_ID = {2056493966, } # set data type
 CREATOR_USER_ID = 2056493966
@@ -14,7 +13,8 @@ REFERRAL_IMAGE_ADDRESS = r"./images/referral.png"
 BG_QR_PATH = r"./images/qrbg.jpg"
 TEXT_LONG = 3000
 MARZBAN_BASE_API_URL = ""
-MARZBAN_API_TOKEN = ""
+MARZBAN_USERNAME = ""
+MARZBAN_PASSWORD = ""
 INBOUNDS = [
     "VLESS WS Header NoTLS",
     "VLESS TCP REALITY", 
@@ -37,4 +37,5 @@ class ConfigVariableChangable:
     ACTIVE_DEACTIVE_TEST_V2RAY = True  # True -> Active, False -> DeActive
     ACTIVE_DEACTIVE_SELL_SERVICE = True  # True -> Active, False -> DeActive
     ACTIVE_DEACTIVE_DEPOSIT_CARD = True  # True -> Active, False -> DeActive
+    MARZBAN_API_TOKEN = None
     

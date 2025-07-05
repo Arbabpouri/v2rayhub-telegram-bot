@@ -2,7 +2,7 @@
 
 import httpx
 from typing import Optional, List
-from settings.config import MARZBAN_API_TOKEN, MARZBAN_BASE_API_URL
+from settings.config import MARZBAN_BASE_API_URL, MARZBAN_USERNAME, MARZBAN_PASSWORD, ConfigVariableChangable
 from schemas import marzban_schemas
 
 # endregion
@@ -13,9 +13,42 @@ class MarzbanClient:
         
         self.__headers = {
             "Content-Type": "application/json",
-            "Authorization": f"Bearer {MARZBAN_API_TOKEN}",
+            "Authorization": ConfigVariableChangable.MARZBAN_API_TOKEN
+        }
+        self.__get_token = {
+            "Content-Type": "application/json",
+            "Content-Type": "application/x-www-form-urlencoded"
         }
         self.__user_url = f"{MARZBAN_BASE_API_URL}/user/"
+        self.__admin_url = f"{MARZBAN_BASE_API_URL}/admin/"
+    
+    async def get_token(self, marzban_sername: Optional[str] = MARZBAN_USERNAME, marzban_password: Optional[str] = MARZBAN_PASSWORD) -> bool:
+        try:
+            
+            data = marzban_schemas.TokenCreate(
+                username=marzban_sername,
+                password=marzban_password
+            )
+            
+            async with httpx.AsyncClient(follow_redirects=True) as httpx_client:
+                
+                create_token_response = await httpx_client.post(
+                    url=self.__admin_url + "token",
+                    data=data.model_dump(),
+                    headers=self.__get_token
+                )
+                
+                if create_token_response.status_code != 200:
+                    return False
+                
+                response_schemas = marzban_schemas.TokenRead(**create_token_response.json())
+                ConfigVariableChangable.MARZBAN_API_TOKEN = f"{response_schemas.token_type} {response_schemas.access_token}"
+                         
+                return True
+        
+        except Exception as e:
+            print("error :", e)
+            return False
     
     async def create_user(
         self,
@@ -48,7 +81,19 @@ class MarzbanClient:
                     headers=self.__headers,
                 )
                 
-                if create_user_response.status_code != 200:
+                if create_user_response.status_code == 401:
+                    if not await self.get_token():
+                        return None
+                    return self.create_user(
+                        username=username,
+                        data_volume=data_volume,
+                        expire_timestap=expire_timestap,
+                        note=note,
+                        data_limit_reset_strategy=data_limit_reset_strategy, 
+                        vless_inbounds=vless_inbounds,
+                        vmess_inbounds=vmess_inbounds
+                    )
+                elif create_user_response.status_code != 200:
                     return None
                 
                 response_schemas = marzban_schemas.UserRead(**create_user_response.json())                
@@ -67,7 +112,12 @@ class MarzbanClient:
                     url=self.__user_url + username,
                     headers=self.__headers,
                 )
-                if get_user_response.status_code != 200:
+                
+                if get_user_response.status_code == 401:
+                    if not await self.get_token():
+                        return None
+                    return self.get_user(username=username)
+                elif get_user_response.status_code != 200:
                     return None
                 
                 response_schemas = marzban_schemas.UserRead(**get_user_response.json())
@@ -113,7 +163,19 @@ class MarzbanClient:
                     headers=self.__headers,
                 )
                 
-                if modify_user_response.status_code != 200:
+                if modify_user_response.status_code == 401:
+                    if not await self.get_token():
+                        return None
+                    return self.create_user(
+                        username=username,
+                        data_volume=data_volume,
+                        expire_timestap=expire_timestap,
+                        note=note,
+                        data_limit_reset_strategy=data_limit_reset_strategy, 
+                        vless_inbounds=vless_inbounds,
+                        vmess_inbounds=vmess_inbounds
+                    )
+                elif modify_user_response.status_code != 200:
                     return None
                 
                 response_schemas = marzban_schemas.UserRead(**modify_user_response.json())
@@ -139,7 +201,10 @@ class MarzbanClient:
                 
                 if get_user_response.status_code == 404:
                     return None
-                
+                elif get_user_response.status_code == 401:
+                    if not await self.get_token():
+                        return None
+                    return self.delete_user(username=username)
                 elif get_user_response != 200:
                     return False
                 

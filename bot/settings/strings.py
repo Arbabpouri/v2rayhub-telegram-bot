@@ -1,4 +1,5 @@
 from typing import Iterable
+from jdatetime import datetime as jdatetime
 from models.channel_model import ChannelModel
 from models.deposit_model import DepositModel
 from models.user_model import UserModel
@@ -49,13 +50,13 @@ def bot_stats(
     )
 
 def my_account_info(user: UserModel) -> str:
+    
     return (
-        "👤 **پروفایل کاربر**\n\n"
-        f"🔢 شناسه: `{user.user_id}`\n"
-        f"💵 موجودی: **{user.balance:,} تومان**\n"
-        f"🏭 تعداد فاکتور های ارسالی: **{len(user.factors)}**\n"
-        f"📈 زیرمجموعه‌ها: **{len(user.user_referrals)} نفر**\n"
-        f"💎 تعداد سرویس ها : **{len(user.v2ray_services)}**"
+        "**📄 حساب کاربری شما**\n\n"
+        f"**• 🔎 آیــدی عــــددی :** `{user.user_id}`\n"
+        f"**• 💳 مــــــوجــــودی :**__{user.balance:,}__ تومان\n"
+        f"**• 📦 سـرویــس هـــا :** {len(user.v2ray_services)} سرویس فعال\n"
+        f"**• 📅 تاریخ عضویت :** {jdatetime.fromgregorian(datetime=user.join_time).date().strftime('%Y/%m/%d')}"
     )
 
 def referral_banner(user_id: int) -> str:
@@ -184,19 +185,19 @@ def show_plans(plan: V2rayPlansModel) -> str:
         "🔻 برای تأیید نهایی انتخاب خود، دکمه زیر را فشار دهید"
     )
      
-def show_v2ray_service(service: V2rayServiceModel, service_used_traffic_mb: int, service_status: str) -> str:
+def show_v2ray_service(service: V2rayServiceModel, service_status: str) -> str:
     return (
-        "🎉 **سرویس شما!**\n\n"
-        f"🔢 شناسه: `{service.service_username}`\n"
-        f"📦 حجم: **{'♾ نامحدود' if service.service_volume == 0 else f'{service.service_volume} گیگابایت'}**\n"
-        f"🍾 حجم مصرف شده : **{service_used_traffic_mb} مگابایت**\n"
-        f"📅 انقضا: {service.service_expire_time}\n"
-        f"👥 کاربران: **{'👤 بدون محدودیت' if service.service_user_limit == 0 else f'{service.service_user_limit} کاربر'}**\n"
-        f"🧪 حالت تست: {'✅ فعال' if service.is_test_service else '❌ غیرفعال'}\n"
-        f"🔗 لینک اتصال:\n`{service.service_sub_url}`\n"
-        f"🔢 وضعیت سرور : **{service_status}**\n"
-        f"💲 هزینه: {'🆓 رایگان' if service.service_price == 0 else f'{service.service_price:,} تومان'}\n\n"
-        "📣 جهت استفاده از سرویس، لینک فوق را در کلاینت خود وارد نمایید"
+        "<b>🌐 اشتراک VIP شما</b>\n\n"
+        
+        "<b>💡 اطلاعات سرویس</b>\n"
+        f"<b>• 📋 نـام اشـتـراک</b> : <code>{service.service_username}</code>\n"
+        f"<b>• 🔋 حـجـم سـرویــس</b> : {'♾️ نامحدود<' if service.service_volume == 0 else f'<code>{service.service_volume}</code> گیگابایت'}\n"
+        f"<b>• 👥 تعداد کاربر مجاز</b> : {'👤 بدون محدودیت' if service.service_user_limit == 0 else f'<code>{service.service_user_limit}</code> کاربر 🔖'}\n"
+        f"<b>• 🔘 وضعیت سرویس</b> : {'فــعــال ✅' if service_status else 'غیرفــعــال ❌'}\n"
+        f"<b>• 🗓 اع‍ـت‍ـبـار سـرویس</b> : <code>{(service.service_expire_time - service.service_created_time).days}</code> روز ⏳\n\n"
+        
+        f"<b>🔗 لینک اشتراک VIP ↓</b>\n<blockquote><code>{service.service_sub_url}</code></blockquote>"
+        "\n\n<b>⚙️ برای مدیریت اشتراک، از دکمه های زیر استفاده کنید.</b>"
     )
 
 # endregion 

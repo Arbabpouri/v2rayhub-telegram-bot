@@ -127,14 +127,16 @@ async def test_service(event: Message) -> None:
                 await client.send_file(
                     entity=event.chat_id,
                     file=qrcode,
-                    caption=show_v2ray_service(service, create_service.used_traffic // 1024 // 1024, create_service.status),
-                    buttons=TextButtons.START_MENU
+                    caption=show_v2ray_service(service, create_service.status),
+                    buttons=TextButtons.START_MENU,
+                    parse_mode='html',
                 )
             else:
                 await client.send_message(
                     entity=event.chat_id,
-                    message=show_v2ray_service(service, create_service.used_traffic // 1024 // 1024, create_service.status),
-                    buttons=TextButtons.START_MENU
+                    message=show_v2ray_service(service, create_service.status),
+                    buttons=TextButtons.START_MENU,
+                    parse_mode='html',
                 )
             
             session.commit()

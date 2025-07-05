@@ -1,8 +1,8 @@
 """empty message
 
-Revision ID: 148413834efb
+Revision ID: 946291c97a2e
 Revises: 
-Create Date: 2025-07-03 11:09:13.156923
+Create Date: 2025-07-05 11:21:56.703275
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '148413834efb'
+revision: str = '946291c97a2e'
 down_revision: Union[str, None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -54,6 +54,7 @@ def upgrade() -> None:
     sa.Column('is_ban', sa.Boolean(), nullable=False),
     sa.Column('referral_active', sa.Boolean(), nullable=True),
     sa.Column('invited_by', sa.Integer(), nullable=True),
+    sa.Column('join_time', sa.DateTime(), nullable=False),
     sa.Column('id', sa.Integer(), nullable=False),
     sa.ForeignKeyConstraint(['invited_by'], ['users.user_id'], ),
     sa.PrimaryKeyConstraint('id'),

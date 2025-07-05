@@ -3,10 +3,11 @@
 from telethon.events import CallbackQuery, NewMessage, StopPropagation
 from buttons.inline_buttons import InlineButtons, InlineButtonsData
 from buttons.text_buttons import TextButtons, TextButtonsString
-from settings.strings import BACKED, SERVICE_NOT_FOUND, SELECT_SERVICE
+from settings.strings import BACKED, SERVICE_NOT_FOUND, SELECT_SERVICE, PLAN_NOT_FOUND, DEACTIVE, SELECT_PLAN
 from functions.filters_functions import filter_admin_move, filter_user_move
 from settings.client import client
-from settings.database import SessionLocal, V2rayServiceModel
+from settings.database import SessionLocal, V2rayServiceModel, V2rayPlansModel
+from settings.config import ConfigVariableChangable
 
 # endregion
 
@@ -66,6 +67,30 @@ async def back_to_show_services(event: CallbackQuery.Event) -> None:
                 raise StopPropagation
             
             await event.respond(SELECT_SERVICE, buttons=InlineButtons.show_services(services=services))    
+    
+    finally:
+        raise StopPropagation
+ 
+
+# CallbackQuery handler, back to bot settings
+@client.on(event=CallbackQuery(data=InlineButtonsData.BACK_TO_BUY_PLANS, func=filter_admin_move))
+async def back_to_bot_setting(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        
+        if not ConfigVariableChangable.ACTIVE_DEACTIVE_SELL_SERVICE:
+            await event.delete()
+            await event.reply(DEACTIVE, buttons=TextButtons.START_MENU)
+            return
+        
+        with SessionLocal() as session:
+            plans = session.query(V2rayPlansModel).all()
+            if not plans:
+                await event.delete()
+                await event.reply(PLAN_NOT_FOUND, buttons=TextButtons.START_MENU)
+            else:
+                await event.edit(SELECT_PLAN, buttons=InlineButtons.show_v2ray_plans(plans=plans))
     
     finally:
         raise StopPropagation

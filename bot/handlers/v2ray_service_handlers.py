@@ -139,14 +139,16 @@ async def acc_buy_v2ray_plan(event: CallbackQuery.Event) -> None:
                 await client.send_file(
                     entity=event.chat_id,
                     file=qrcode,
-                    caption=show_v2ray_service(service, create_service.used_traffic // 1024 // 1024, create_service.status),
-                    buttons=TextButtons.START_MENU
+                    caption=show_v2ray_service(service, create_service.status),
+                    buttons=TextButtons.START_MENU,
+                    parse_mode='html',
                 )
             else:
                 await client.send_message(
                     entity=event.chat_id,
-                    message=show_v2ray_service(service, create_service.used_traffic // 1024 // 1024, create_service.status),
-                    buttons=TextButtons.START_MENU
+                    message=show_v2ray_service(service, create_service.status),
+                    buttons=TextButtons.START_MENU,
+                    parse_mode='html',
                 )
             
             user.balance -= service.service_price
@@ -188,24 +190,12 @@ async def select_v2ray_service(event: CallbackQuery.Event) -> None:
             
             marzban_client = MarzbanClient()
             service_info = await marzban_client.get_user(username=service.service_username)
-            
-            if service.qrcode_sub:
-                file = BytesIO(service.qrcode_sub)
-                file.name = 'qrcode.png'
-                file.seek(0)
-                await event.delete()
                 
-                await client.send_file(
-                    event.chat_id,
-                    file=file,
-                    caption=show_v2ray_service(service, service_info.used_traffic // 1024 // 1024 if service_info else None, service_info.status if service_info else None),
-                    buttons=InlineButtons.back_to(BackToEnum.SHOW_SERVICES) if service.is_test_service else InlineButtons.service_works(service_id=service_id)
-                )
-            else:
-                await event.edit(
-                    show_v2ray_service(service, service_info.used_traffic // 1024 // 1024 if service_info else None, service_info.status if service_info else None),
-                    buttons=InlineButtons.back_to(BackToEnum.SHOW_SERVICES) if service.is_test_service else InlineButtons.service_works(service_id=service_id)
-                )
+            await event.edit(
+                show_v2ray_service(service, service_info.status if service_info else None),
+                buttons=InlineButtons.back_to(BackToEnum.SHOW_SERVICES) if service.is_test_service else InlineButtons.service_works(service_id=service_id),
+                parse_mode='html',
+            )
     
     except Exception as e:
         print(e)
@@ -358,13 +348,15 @@ async def acc_plan_extension_service(event: CallbackQuery.Event) -> None:
                 await client.send_file(
                     event.chat_id,
                     file=file,
-                    caption=show_v2ray_service(service, modify_service.used_traffic // 1024 // 1024, modify_service.status),
-                    buttons=InlineButtons.back_to(BackToEnum.SHOW_SERVICES)
+                    caption=show_v2ray_service(service, modify_service.status),
+                    buttons=InlineButtons.back_to(BackToEnum.SHOW_SERVICES),
+                    parse_mode='html',
                 )
             else:
                 await event.edit(
-                    show_v2ray_service(service, modify_service.used_traffic // 1024 // 1024, modify_service.status),
-                    buttons=InlineButtons.back_to(BackToEnum.SHOW_SERVICES)
+                    show_v2ray_service(service, modify_service.status),
+                    buttons=InlineButtons.back_to(BackToEnum.SHOW_SERVICES),
+                    parse_mode='html',
                 )
                 
     except Exception as e:
