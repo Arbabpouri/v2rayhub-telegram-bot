@@ -5,6 +5,7 @@ from settings.database import default_data
 from apis.marzban import MarzbanClient
 from cronjobs import *
 from handlers import *
+import aiocron
 
 
 def check_db() -> bool:
@@ -25,14 +26,6 @@ async def check_apis() -> bool:
 
 async def main_async():
     
-    if not check_db():
-        print('DB not found')
-        return
-
-    if not await check_apis():
-        print('API check failed')
-        return
-
     logging.basicConfig(
         filename="log.log",
         filemode="a",
@@ -41,23 +34,36 @@ async def main_async():
     )
 
     logger = logging.getLogger(__name__)
-    print("Bot Runned")
     
+    if not check_db():
+        print('DB not found')
+        return
+
+    if not await check_apis():
+        print('API check failed')
+        return
+    
+    print("Bot Runned")
     
     try:
         await client.start()
         await client.run_until_disconnected()
+    
     except Exception as e:
+    
         print(e)
-        exit(0)
+    
     finally:
+    
         if client.is_connected:
             await client.disconnect()
 
 
 if __name__ == '__main__':
     try:
-        asyncio.run(main_async())
+        loop = asyncio.get_event_loop()
+        task = loop.create_task(main_async())
+        loop.run_forever()
     except KeyboardInterrupt:
         print("Bot stopped by user")
     except Exception as e:

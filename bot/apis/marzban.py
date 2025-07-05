@@ -30,7 +30,7 @@ class MarzbanClient:
                 password=marzban_password
             )
             
-            async with httpx.AsyncClient(follow_redirects=True) as httpx_client:
+            async with httpx.AsyncClient(follow_redirects=True, verify=False) as httpx_client:
                 
                 create_token_response = await httpx_client.post(
                     url=self.__admin_url + "token",
@@ -73,7 +73,7 @@ class MarzbanClient:
                 inbounds=marzban_schemas.Inbounds(vless=vless_inbounds, vmess=vmess_inbounds)
             )
         
-            async with httpx.AsyncClient(follow_redirects=True) as httpx_client:
+            async with httpx.AsyncClient(follow_redirects=True, verify=False) as httpx_client:
                 
                 create_user_response = await httpx_client.post(
                     url=self.__user_url,
@@ -106,7 +106,7 @@ class MarzbanClient:
         
         try:
             
-            async with httpx.AsyncClient(follow_redirects=True) as httpx_client:
+            async with httpx.AsyncClient(follow_redirects=True, verify=False) as httpx_client:
                 
                 get_user_response = await httpx_client.get(
                     url=self.__user_url + username,
@@ -155,7 +155,7 @@ class MarzbanClient:
                 inbounds=marzban_schemas.Inbounds(vless=vless_inbounds, vmess=vmess_inbounds)
             )
         
-            async with httpx.AsyncClient(follow_redirects=True) as httpx_client:
+            async with httpx.AsyncClient(follow_redirects=True, verify=False) as httpx_client:
                 
                 modify_user_response = await httpx_client.post(
                     url=self.__user_url + username,
@@ -192,7 +192,7 @@ class MarzbanClient:
         try:
             
             
-            async with httpx.AsyncClient(follow_redirects=True) as httpx_client:
+            async with httpx.AsyncClient(follow_redirects=True, verify=False) as httpx_client:
                 
                 get_user_response = await httpx_client.delete(
                     url=self.__user_url + username,

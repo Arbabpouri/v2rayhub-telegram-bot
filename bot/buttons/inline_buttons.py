@@ -357,21 +357,24 @@ class InlineButtons:
 
 
     @staticmethod
-    def service_works(service_id: int):
+    def service_works(service: V2rayServiceModel):
+        if service.is_test_service:
+            return InlineButtons.back_to(BackToEnum.SHOW_SERVICES)
+        
         return (
             (
                 Button.url(text=InlineButtonString.HELP_CONNECT_C2RAY_SERVICE, url="https://t.me/KobsKobs"),
             ),
             (
-                Button.inline(text=InlineButtonString.EXTENSION_SERVICE, data=InlineButtonsData.extension_service(service_id)),
+                Button.inline(text=InlineButtonString.EXTENSION_SERVICE, data=InlineButtonsData.extension_service(service.id)),
             ),
             (
                 Button.inline(text=InlineButtonString.CHANGE_URL_V2RAY_SERVICE, data=InlineButtonsData.CHANGE_URL_V2RAY_SERVICE),
-                Button.inline(text=InlineButtonString.GET_SERVICE_QRCODE, data=InlineButtonsData.get_v2ray_service_qrcode(service_id)),
+                Button.inline(text=InlineButtonString.GET_SERVICE_QRCODE, data=InlineButtonsData.get_v2ray_service_qrcode(service.id)),
             ),
             (
                 Button.inline(text=InlineButtonString.HELP_MANAGE_V2RAY_SERVICE, data=InlineButtonsData.HELP_MANAGE_V2RAY_SERVICE),
-                Button.inline(text=InlineButtonString.DELETE_V2RAY_SERVICE, data=InlineButtonsData.delete_v2ray_service(service_id)),
+                Button.inline(text=InlineButtonString.DELETE_V2RAY_SERVICE, data=InlineButtonsData.delete_v2ray_service(service.id)),
                 
             ),
             (
@@ -422,7 +425,7 @@ class InlineButtons:
     def acc_delete_v2ray_service(service_id: int):
         return (
             (
-                Button.inline(text=InlineButtonString.ACC, data=InlineButtonsData.delete_v2ray_service(service_id=service_id)),
+                Button.inline(text=InlineButtonString.ACC, data=InlineButtonsData.acc_delete_v2ray_service(service_id=service_id)),
             ),
             (
                 InlineButtons.back_to(BackToEnum.SHOW_SERVICES),

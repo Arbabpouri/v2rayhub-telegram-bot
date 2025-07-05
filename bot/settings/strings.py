@@ -256,6 +256,8 @@ ENTER_INBOUND = f"🌐 لطفاً اینباند را انتخاب نمایید:
 WAIT = "⏳ لطفاً چند لحظه صبر نمایید..."
 SELECT_SERVICE = "📋 لطفاً سرویس مورد نظر خود را انتخاب نمایید:"
 SERVICE_NOT_FOUND = "🔍 سرویسی برای نمایش ندارید, میتوانید سرویس تهیه کنید."
+V2RAY_SERVICE_HELP = "متن پیش فرض راهنما"
+SERVICE_DELETED = "**🗑 سرویس شما به موفقیت حذف شد**"
 # endregion 
 
 # region ⇩ CONFIGURABLE STRINGS ⇩

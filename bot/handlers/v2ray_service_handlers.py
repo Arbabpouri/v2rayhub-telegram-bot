@@ -11,19 +11,24 @@ from settings.client import client
 from settings.database import SessionLocal, UserModel, V2rayPlansModel, V2rayServiceModel
 from settings.strings import (
     SERVICE_NOT_FOUND,
-    SELECT,
+    V2RAY_SERVICE_HELP,
     PLAN_NOT_FOUND,
     LOW_BALANCE, 
     ERROR, 
     WAIT,
     SELECT_PLAN,
     LOW_BALANCE,
+    SERVICE_DELETED,
     show_v2ray_service,
     show_plans, 
 )
 from functions.qrcode_functions import make_qrcode
 from functions.step_functions import Parts, set_step, delete_step
 from functions.filters_functions import (
+    filter_user_move,
+    filter_delete_v2ray_service,
+    filter_acc_delete_v2ray_service,
+    filter_v2ray_service_qrcode,
     filter_buy_v2ray_plan,
     filter_acc_buy_v2ray_plan,
     filter_select_v2ray_service,
@@ -193,7 +198,7 @@ async def select_v2ray_service(event: CallbackQuery.Event) -> None:
                 
             await event.edit(
                 show_v2ray_service(service, service_info.status if service_info else None),
-                buttons=InlineButtons.back_to(BackToEnum.SHOW_SERVICES) if service.is_test_service else InlineButtons.service_works(service_id=service_id),
+                buttons=InlineButtons.service_works(service=service),
                 parse_mode='html',
             )
     
@@ -366,9 +371,151 @@ async def acc_plan_extension_service(event: CallbackQuery.Event) -> None:
         raise StopPropagation
 
 
-# endregion
+# CallbackQuery Handler, send sub url -> qrcode
+@client.on(event=CallbackQuery(func=filter_v2ray_service_qrcode))
+async def v2ray_service_qrcode(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        service_id = str(event.data.decode()).replace(InlineButtonsData.GET_V2RAY_SERVICE_QRCODE.decode(), '')
+        
+        if not service_id.isnumeric():
+            return
+        
+        service_id = int(service_id)
+        await event.edit(WAIT)
+            
+        with SessionLocal() as session:
+            
+            service = session.query(V2rayServiceModel).filter_by(user_id=event.sender_id, id=service_id).first()
+            
+            if not service:
+                await event.edit(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
+                return
+            
+            marzban_client = MarzbanClient()
+            service_info = await marzban_client.get_user(username=service.service_username)
+            
+            file = None
+            
+            if service.qrcode_sub:
+                file = BytesIO(service.qrcode_sub)
+            else:
+                file = await make_qrcode(service.qrcode_sub)
+                
+                if file:
+                    service.qrcode_sub = file.getvalue()
+                    session.commit()
 
-# region NewMessage Handlers
+            if file:
+                await event.delete()
+                file.name = "qrcode.png"
+                file.seek(0)
+                await client.send_file(
+                    event.chat_id,
+                    file,
+                    caption=show_v2ray_service(service, service_info.status if service_info else None),
+                    buttons=InlineButtons.service_works(service=service),
+                    parse_mode='html',
+                )
+    
+    except Exception as e:
+        print(e)
+        
+    finally:
+        raise StopPropagation
+
+
+# CallbackQuery Handler, show v2ray service helps
+@client.on(event=CallbackQuery(data=InlineButtonsData.HELP_MANAGE_V2RAY_SERVICE, func=filter_user_move))
+async def select_v2ray_service(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        await event.edit(V2RAY_SERVICE_HELP, buttons=InlineButtons.back_to(BackToEnum.SHOW_SERVICES))
+    
+    except Exception as e:
+        print(e)
+        
+    finally:
+        raise StopPropagation
+
+
+# CallbackQuery Handler, delete v2ray service
+@client.on(event=CallbackQuery(func=filter_delete_v2ray_service))
+async def delete_v2ray_service(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        service_id = str(event.data.decode()).replace(InlineButtonsData.DELETE_V2RAY_SERVICE.decode(), '')
+        
+        if not service_id.isnumeric():
+            return
+        
+        service_id = int(service_id)
+            
+        with SessionLocal() as session:
+            
+            service = session.query(V2rayServiceModel).filter_by(id=service_id).first()
+            
+            if not service:
+                await event.edit(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
+                return
+            
+            marzban_client = MarzbanClient()
+            service_info = await marzban_client.get_user(username=service.service_username)
+                
+            await event.edit(
+                show_v2ray_service(service, service_info.status if service_info else None),
+                buttons=InlineButtons.acc_delete_v2ray_service(service_id=service_id),
+                parse_mode='html',
+            )
+    
+    except Exception as e:
+        print(e)
+        
+    finally:
+        raise StopPropagation
+
+
+# CallbackQuery Handler, select v2ray service for show info
+@client.on(event=CallbackQuery(func=filter_acc_delete_v2ray_service))
+async def acc_delete_v2ray_service(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        service_id = str(event.data.decode()).replace(InlineButtonsData.ACC_DELETE_V2RAY_SERVICE.decode(), '')
+        
+        if not service_id.isnumeric():
+            return
+        
+        service_id = int(service_id)
+            
+        with SessionLocal() as session:
+            
+            service = session.query(V2rayServiceModel).filter_by(id=service_id).first()
+            
+            if not service:
+                await event.edit(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
+                return
+            
+            marzban_client = MarzbanClient()
+            delete_service = await marzban_client.delete_user(username=service.service_username)
+            
+            if not delete_service:
+                await event.edit(ERROR,  buttons=InlineButtons.back_to(BackToEnum.SHOW_SERVICES))
+                return
+            
+            session.delete(service)
+            session.commit()
+            
+            await event.edit(SERVICE_DELETED, buttons=InlineButtons.back_to(BackToEnum.SHOW_SERVICES))
+    
+    except Exception as e:
+        print(e)
+        
+    finally:
+        raise StopPropagation
 
 
 # endregion

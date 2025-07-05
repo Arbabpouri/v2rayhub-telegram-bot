@@ -60,7 +60,7 @@ async def back_to_show_services(event: CallbackQuery.Event) -> None:
         
         with SessionLocal() as session:
             
-            services = session.query(V2rayServiceModel).filter_by(service_is_deleted=False).all()
+            services = session.query(V2rayServiceModel).filter_by(user_id=event.sender_id, service_is_deleted=False).all()
             
             if not services:
                 await event.respond(SERVICE_NOT_FOUND, buttons=TextButtons.START_MENU)

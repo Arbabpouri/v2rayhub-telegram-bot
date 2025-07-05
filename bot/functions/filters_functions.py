@@ -398,6 +398,23 @@ async def filter_acc_plan_extension_service(event) -> bool:
         str(event.data.decode()).startswith(InlineButtonsData.ACC_EXTENSION_V2RAY_SERVICE.decode())
     )
 
+async def filter_v2ray_service_qrcode(event) -> bool:
+    return (
+        await filter_user_move(event) and                              
+        str(event.data.decode()).startswith(InlineButtonsData.GET_V2RAY_SERVICE_QRCODE.decode())
+    )
+
+async def filter_delete_v2ray_service(event) -> bool:
+    return (
+        await filter_user_move(event) and                              
+        str(event.data.decode()).startswith(InlineButtonsData.DELETE_V2RAY_SERVICE.decode())
+    )
+
+async def filter_acc_delete_v2ray_service(event) -> bool:
+    return (
+        await filter_user_move(event) and                              
+        str(event.data.decode()).startswith(InlineButtonsData.ACC_DELETE_V2RAY_SERVICE.decode())
+    )
 
 
 # endregion

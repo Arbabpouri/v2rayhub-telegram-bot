@@ -1,9 +1,9 @@
 # region imports
 
 import asyncio
+import aiocron
 from telethon.types import PeerUser
 from telethon.errors import FloodWaitError
-from aiocron import crontab
 from datetime import datetime, timedelta
 from apis.marzban import MarzbanClient
 from settings.client import client
@@ -19,8 +19,7 @@ from settings.strings import (
 
 # region crons
 
-
-@crontab("* * * * *")
+@aiocron.crontab("* * * * *")
 async def service_check_deadline_cron() -> None:
     
     try:
@@ -31,7 +30,7 @@ async def service_check_deadline_cron() -> None:
             
                 cases = [
                     {
-                        "day_offset": -1,
+                        "day_offset": 1,
                         "notification_num": 0,
                         "should_delete": False,
                         "text_func": expired_deadline_notif_before,
@@ -43,19 +42,19 @@ async def service_check_deadline_cron() -> None:
                         "text_func": expired_deadline_notif,
                     },
                     {
-                        "day_offset": 1,
+                        "day_offset": -1,
                         "notification_num": 2,
                         "should_delete": False,
                         "text_func": expired_deadline_notif_after,
                     },
                     {
-                        "day_offset": 3,
+                        "day_offset": -3,
                         "notification_num": 3,
                         "should_delete": False,
                         "text_func": expired_deadline_notif_after,
                     },
                     {
-                        "day_offset": 5,
+                        "day_offset": -5,
                         "notification_num": 4,
                         "should_delete": True,
                         "text_func": expired_deadline_notif_after,
@@ -64,16 +63,14 @@ async def service_check_deadline_cron() -> None:
 
                 services = session.query(V2rayServiceModel)
                 today_start = datetime.now()
-                today_end = datetime(today_start.year, today_start.month, today_start.day, 23, 59, 59)
 
                 for case in cases:
                     
                     start = today_start + timedelta(days=case["day_offset"])
-                    end = today_end + timedelta(days=case["day_offset"])
 
                     results = services.filter(
-                        V2rayServiceModel.service_expire_time.between(start, end),
-                        V2rayServiceModel.expired_notification_number == case["notification_num"],
+                        V2rayServiceModel.service_expire_time <= start,
+                        V2rayServiceModel.expired_notification_number <= case["notification_num"],
                         V2rayServiceModel.service_is_deleted == False,
                     ).all()
 
@@ -81,27 +78,35 @@ async def service_check_deadline_cron() -> None:
                         
                         try:
                             
-                            await client.send_message(
-                                entity=PeerUser(service.user_id),
-                                message=case["text_func"](service.service_username, case["day_offset"]),
-                            )
-                            
-                            service.expired_notification_number += 1
-                            
-                            if case["should_delete"]:
-                                if await MarzbanClient().delete_user(username=service.service_username):
-                                    service.service_is_deleted = True
-                                
-                        except FloodWaitError as e:
-                            
-                            await asyncio.sleep(e.seconds)
+                            if service.is_test_service:
                         
-                        except: pass
+                                msg = (
+                                    case["text_func"](service.service_username, case["day_offset"]) if case["day_offset"] >= 1
+                                    else expired_deadline_notif(service.service_username)
+                                )
+                                
+                                await client.send_message(PeerUser(service.user_id), msg)
+                                service.expired_notification_number = case["notification_num"] + 1
+                        
+                                if case["day_offset"] < 1 and await MarzbanClient().delete_user(username=service.service_username):
+                                    service.service_is_deleted = True
+                        
+                            else:
+                        
+                                await client.send_message(PeerUser(service.user_id), case["text_func"](service.service_username, case["day_offset"]))
+                                service.expired_notification_number = case["notification_num"] + 1
+                        
+                                if case["should_delete"] and await MarzbanClient().delete_user(username=service.service_username):
+                                    service.service_is_deleted = True
+                        
+                        except FloodWaitError as e:
+                            await asyncio.sleep(e.seconds)
+                        except:
+                            pass
 
                 session.commit()
                 await asyncio.sleep(0.05)
 
-                        
             finally:
                 
                 session.commit()
@@ -110,11 +115,11 @@ async def service_check_deadline_cron() -> None:
         print(e)
 
 
-@crontab("* * * * *")
+@aiocron.crontab("* * * * *")
 async def service_check_volume_cron() -> None:
     
     try:
-        
+
         with SessionLocal() as  session:
             
             marzban_client = MarzbanClient()
