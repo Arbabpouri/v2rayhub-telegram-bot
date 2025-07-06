@@ -25,7 +25,7 @@ class UrlButtons:
         return (
             (
                 Button.url(text=UrlButtonString.SUPPORT_CHANNEL, url=support_channel_url),
-            ),
+            )
         )
     
 

@@ -55,6 +55,7 @@ class InlineButtonsData:
     V2RAY_PLANS_SETTING = b"V2RAY_PLANS_SETTING"
     V2RAY_PLANS_SHOW_DELETE = b"V2RAY_PLANS_SHOW_DELETE"
     ACTIVE_DEACTIVE_BUTTONS_PANEL = b"ACTIVE_DEACTIVE_BUTTONS_PANEL"
+    RULES = b"RULES"
     ADD_V2RAY_PLAN = b"ADD_V2RAY_PLAN"
     DELETE_V2RAY_PLAN = b"DELETE_V2RAY_PLAN_"
     ACC_FACTOR = b"ACC_FACTOR_"
@@ -96,6 +97,7 @@ class InlineButtonsData:
 
 # All Inline Button Text
 class InlineButtonString:
+    RULES = "⚖️ قوانین"
     BOT_STATS = "👥|امار ربات|👥"
     ADMIN_SETTING_PANEL = "👨🏻‍💻|مدیریت ادمین|🧑🏻‍💻"
     USER_SETTING_PANEL = "👀|مدیریت کاربران|👀"
@@ -212,12 +214,10 @@ class InlineButtons:
         )
         return buttons
 
-
     @staticmethod
     def check_joined(user_id: int | None = None):
         return Button.inline(text=InlineButtonString.JOINED_IN_CHANNEL, data=InlineButtonsData.joined_in_channel(user_id))
-    
-    
+        
     @staticmethod
     def back_to(back_to: BackToEnum):
         
@@ -258,14 +258,12 @@ class InlineButtons:
         
         return Button.inline(text=text, data=data)
 
-
     @staticmethod
     def acc_reject_factor(factor_id: int):
         return (
             Button.inline(text=InlineButtonString.ACC, data=InlineButtonsData.acc_factor(factor_id)),
             Button.inline(text=InlineButtonString.REJECT, data=InlineButtonsData.reject_factor(factor_id)),
         )
-
 
     @staticmethod
     def show_delete_v2ray_plans(plans: Iterable[V2rayPlansModel]):
@@ -287,7 +285,6 @@ class InlineButtons:
         )
         return buttons
     
-    
     @staticmethod
     def show_v2ray_plans(plans: Iterable[V2rayPlansModel]):
         
@@ -302,7 +299,6 @@ class InlineButtons:
         
         return buttons
     
-
     @staticmethod
     def active_deactive_buttons():
         return (
@@ -329,7 +325,6 @@ class InlineButtons:
         ),
     )
 
-
     @staticmethod
     def buy_plan_buttons(plan_id: int):
         return (
@@ -341,7 +336,6 @@ class InlineButtons:
             ),
         )
 
-    
     @staticmethod
     def show_services(services: Iterable[V2rayServiceModel]):
         buttons = []
@@ -354,7 +348,6 @@ class InlineButtons:
             )
         
         return buttons
-
 
     @staticmethod
     def service_works(service: V2rayServiceModel):
@@ -382,7 +375,6 @@ class InlineButtons:
             ),
         )
 
-
     @staticmethod
     def show_plans_extension_service(plans: Iterable[V2rayPlansModel], service_id: int):
         buttons = []
@@ -405,7 +397,6 @@ class InlineButtons:
         
         return buttons
         
-
     @staticmethod
     def acc_extension_v2ray_service(service_id: int, plan_id: int):
         return (
@@ -419,7 +410,6 @@ class InlineButtons:
                 InlineButtons.back_to(BackToEnum.SHOW_SERVICES),  
             ),
         )
-
 
     @staticmethod
     def acc_delete_v2ray_service(service_id: int):
@@ -453,7 +443,6 @@ class InlineButtons:
         ),
     )
 
-
     ADMIN_SETTING = (
         (
             Button.inline(text=InlineButtonString.ADD_ADMIN, data=InlineButtonsData.ADD_ADMIN),
@@ -466,7 +455,6 @@ class InlineButtons:
             back_to(back_to=BackToEnum.ADMIN_PANEL),
         )
     )
-
 
     USER_SETTING = (
         (
@@ -485,7 +473,6 @@ class InlineButtons:
         )
     )
 
-
     SEND_PANEL = (
         (
             Button.inline(text=InlineButtonString.SEND_TO_USER, data=InlineButtonsData.SEND_TO_USER),
@@ -499,7 +486,6 @@ class InlineButtons:
             back_to(back_to=BackToEnum.ADMIN_PANEL),
         )
     )
-
 
     CONFIGS_PANEL = (
         (
@@ -516,7 +502,6 @@ class InlineButtons:
         ),
     )
 
-
     CHANGE_REFERRAL_SETTINGS = (
         (
             Button.inline(text=InlineButtonString.CHANGE_ENTERY_PRIZE, data=InlineButtonsData.CHANGE_ENTERY_PRIZE),
@@ -531,7 +516,6 @@ class InlineButtons:
             back_to(back_to=BackToEnum.BOT_SETTINGS_PANEL),
         )
     )
-    
     
     CHANGE_TEXTS_SETTINGS = (
         (
@@ -555,7 +539,6 @@ class InlineButtons:
         
     )
 
-
     V2RAY_MANAGMENT = (
         (
             Button.inline(text=InlineButtonString.TEST_V2RAY_SETTING, data=InlineButtonsData.TEST_V2RAY_SETTING),
@@ -568,7 +551,6 @@ class InlineButtons:
         ),
     )
     
-    
     V2RAY_PLANS_SETTING = (
         (
             Button.inline(text=InlineButtonString.ADD_PLAN, data=InlineButtonsData.ADD_V2RAY_PLAN),
@@ -580,8 +562,7 @@ class InlineButtons:
             back_to(back_to=BackToEnum.V2RAY_MANAGMENT_PANEL),
         ),
     )
-    
-    
+
     TEST_V2RAY_SETTING = (
         (
             Button.inline(text=InlineButtonString.CHANGE_VLUME, data=InlineButtonsData.CHANGE_TEST_V2RAY_VOLUME),
@@ -596,17 +577,20 @@ class InlineButtons:
         ),
     )
     
-
     CANCEL_ADMIN = (
         Button.inline(text=InlineButtonString.BACK, data=InlineButtonsData.CANCEL_ADMIN),
     )
-
-    
+  
     CANCEL_USER = (
         Button.inline(text=InlineButtonString.BACK, data=InlineButtonsData.CANCEL_USER),
     )
 
-
     MESSAGE_TO_SUPPORT = (
         Button.inline(text=InlineButtonString.I_UNDERSTAND, data=InlineButtonsData.MESSAGE_TO_SUPPORT_CONFIRM_RULES),
+    )
+
+    RULES = (
+        (
+            Button.inline(text=InlineButtonString.RULES, data=InlineButtonsData.RULES),
+        )
     )

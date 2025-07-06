@@ -2,14 +2,13 @@ from telethon import Button
 
 
 class TextButtonsString:
-    MY_ACCOUNT = "🗃 حساب کاربری"
+    MY_ACCOUNT = "🗂 حساب کاربری"
     MY_SERVICES = "📦 سرویس های من"
     BUY_V2RAY_SERVICE = "🛒 خرید سرویس"
     TEST_SERVICE = "🧪 تست رایگان"
-    DEPOSIT_PANEL = "• 💵 + افزایش موجودی"
-    RULES = "⚖️ قوانین"
-    HELP = "🕵️‍♂️ راهنما"
-    CONTACT_US = "☎️ پشتیبانی"
+    DEPOSIT_PANEL = "💵 افزایش موجودی +"
+    HELP = "📋 راهنما "
+    CONTACT_US = "📨 پشتیبانی"
     REFERRAL = "• 👤 دعوت دوستان"
     BACK_TO_START = "🔙 بازگشت به منو"
     DEPOSIT_WITH_CARD = "💳 کارت به کارت"
@@ -33,7 +32,6 @@ class TextButtons:
         (
             Button.text(text=TextButtonsString.HELP, resize=True, single_use=False),
             Button.text(text=TextButtonsString.CONTACT_US, resize=True, single_use=False),
-            Button.text(text=TextButtonsString.RULES, resize=True, single_use=True),
         ),
     )
 

@@ -49,6 +49,18 @@ async def send_support_username(event: CallbackQuery.Event) -> None:
         raise StopPropagation
 
 
+# CallBackQuery Handler, send rules
+@client.on(event=CallbackQuery(data=InlineButtonsData.RULES, func=filter_user_move))
+async def send_rules(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        await event.edit(StringsVariableChangable.RULES)
+    
+    finally:
+        raise StopPropagation
+
+
 # endregion
 
 
@@ -211,26 +223,17 @@ async def my_account(event: Message) -> None:
         
     finally:
         raise StopPropagation
-
-
-# NewMessage handler, send rules
-@client.on(event=NewMessage(incoming=True, pattern=fr"({TextButtonsString.RULES})", func=filter_user_move))
-async def rules(event: Message) -> None:
-    
-    try:
-        
-        await event.reply(StringsVariableChangable.RULES, buttons=TextButtons.START_MENU)
-    
-    finally:
-        raise StopPropagation
-    
+   
     
 # NewMessage handler, send help text
 @client.on(event=NewMessage(incoming=True, pattern=fr"({TextButtonsString.HELP})", func=filter_user_move))
 async def help(event: Message) -> None:
     
     try:
-        await event.reply(StringsVariableChangable.HELP, buttons=await UrlButtons.support_channel(ConfigVariableChangable.SUPPORT_CHANNEL_URL))
+        await event.reply(
+            StringsVariableChangable.HELP, 
+            buttons=(InlineButtons.RULES, UrlButtons.support_channel(ConfigVariableChangable.SUPPORT_CHANNEL_URL))
+        )
     
     finally:
         raise StopPropagation
