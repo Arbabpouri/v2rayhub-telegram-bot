@@ -71,13 +71,13 @@ class InlineButtonsData:
     EXTENSION_SERVICE = b"EXTENSION_SERVICE_"
     SELECT_PLAN_EXTENSION_SERVICE = b"SELECT_PLAN_EXTENSION_SERVICE_"
     ACC_EXTENSION_V2RAY_SERVICE = b"ACC_EXTENSION_V2RAY_SERVICE_"
-    
-    CHANGE_URL_V2RAY_SERVICE = b"CHANGE_URL_V2RAY_SERVICE"
+    CHANGE_URL_V2RAY_SERVICE = b"CHANGE_URL_V2RAY_SERVICE_"
     HELP_MANAGE_V2RAY_SERVICE = b"HELP_MANAGE_V2RAY_SERVICE"
     DELETE_V2RAY_SERVICE = b"DELETE_V2RAY_SERVICE_"
     ACC_DELETE_V2RAY_SERVICE = b"ACC_DELETE_V2RAY_SERVICE"
     GET_V2RAY_SERVICE_QRCODE = b"GET_V2RAY_SERVICE_QRCODE_"
     
+    change_url_v2ray_service = lambda service_id: f"{InlineButtonsData.CHANGE_URL_V2RAY_SERVICE.decode()}{service_id}".encode()
     get_v2ray_service_qrcode = lambda service_id: f"{InlineButtonsData.GET_V2RAY_SERVICE_QRCODE.decode()}{service_id}".encode()
     acc_delete_v2ray_service = lambda service_id: f"{InlineButtonsData.ACC_DELETE_V2RAY_SERVICE.decode()}{service_id}".encode()
     delete_v2ray_service = lambda service_id: f"{InlineButtonsData.DELETE_V2RAY_SERVICE.decode()}{service_id}".encode()
@@ -362,7 +362,7 @@ class InlineButtons:
                 Button.inline(text=InlineButtonString.EXTENSION_SERVICE, data=InlineButtonsData.extension_service(service.id)),
             ),
             (
-                Button.inline(text=InlineButtonString.CHANGE_URL_V2RAY_SERVICE, data=InlineButtonsData.CHANGE_URL_V2RAY_SERVICE),
+                Button.inline(text=InlineButtonString.CHANGE_URL_V2RAY_SERVICE, data=InlineButtonsData.change_url_v2ray_service(service.id)),
                 Button.inline(text=InlineButtonString.GET_SERVICE_QRCODE, data=InlineButtonsData.get_v2ray_service_qrcode(service.id)),
             ),
             (

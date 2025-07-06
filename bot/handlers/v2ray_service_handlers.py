@@ -32,6 +32,7 @@ from functions.filters_functions import (
     filter_buy_v2ray_plan,
     filter_acc_buy_v2ray_plan,
     filter_select_v2ray_service,
+    filter_change_sub_url_v2ray_service,
     filter_show_plans_extension_service,
     filter_select_plan_extension_service,
     filter_acc_plan_extension_service,
@@ -124,7 +125,6 @@ async def acc_buy_v2ray_plan(event: CallbackQuery.Event) -> None:
                 username=service.service_username,
                 data_volume=service.service_volume * 1024 * 1024 * 1024, # GB to Byte
                 expire_timestap=int(service.service_expire_time.timestamp()),
-                # data_limit_reset_strategy="no-reset",
             )
             
             if not create_service:
@@ -401,7 +401,7 @@ async def v2ray_service_qrcode(event: CallbackQuery.Event) -> None:
             if service.qrcode_sub:
                 file = BytesIO(service.qrcode_sub)
             else:
-                file = await make_qrcode(service.qrcode_sub)
+                file = await make_qrcode(service.service_sub_url)
                 
                 if file:
                     service.qrcode_sub = file.getvalue()
@@ -478,7 +478,7 @@ async def delete_v2ray_service(event: CallbackQuery.Event) -> None:
         raise StopPropagation
 
 
-# CallbackQuery Handler, select v2ray service for show info
+# CallbackQuery Handler, acc delete v2ray service
 @client.on(event=CallbackQuery(func=filter_acc_delete_v2ray_service))
 async def acc_delete_v2ray_service(event: CallbackQuery.Event) -> None:
     
@@ -510,6 +510,69 @@ async def acc_delete_v2ray_service(event: CallbackQuery.Event) -> None:
             session.commit()
             
             await event.edit(SERVICE_DELETED, buttons=InlineButtons.back_to(BackToEnum.SHOW_SERVICES))
+    
+    except Exception as e:
+        print(e)
+        
+    finally:
+        raise StopPropagation
+
+
+# CallbackQuery Handler, select v2ray service for show info
+@client.on(event=CallbackQuery(func=filter_change_sub_url_v2ray_service))
+async def change_sub_url_v2ray_service(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        service_id = str(event.data.decode()).replace(InlineButtonsData.CHANGE_URL_V2RAY_SERVICE.decode(), '')
+        
+        if not service_id.isnumeric():
+            return
+        
+        service_id = int(service_id)
+        
+        await event.edit(WAIT)
+            
+        with SessionLocal() as session:
+            
+            service = session.query(V2rayServiceModel).filter_by(id=service_id).first()
+            
+            if not service:
+                await event.edit(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
+                return
+            
+            marzban_client = MarzbanClient()
+            service_info = await marzban_client.change_sub_url(username=service.service_username)
+
+            if not service_info:
+
+                await event.edit(ERROR, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
+                return
+            
+            service.service_sub_url = service_info.subscription_url
+            
+            file = await make_qrcode(service.service_sub_url)
+                
+            if file:
+                service.qrcode_sub = file.getvalue()
+            
+                await event.delete()
+                file.name = "qrcode.png"
+                file.seek(0)
+                await client.send_file(
+                    event.chat_id,
+                    file,
+                    caption=show_v2ray_service(service, service_info.status if service_info else None),
+                    buttons=InlineButtons.service_works(service=service),
+                    parse_mode='html',
+                )
+                
+                session.commit()
+            
+            else:
+                
+                await event.edit(ERROR, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
+                return
     
     except Exception as e:
         print(e)

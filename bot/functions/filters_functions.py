@@ -416,5 +416,10 @@ async def filter_acc_delete_v2ray_service(event) -> bool:
         str(event.data.decode()).startswith(InlineButtonsData.ACC_DELETE_V2RAY_SERVICE.decode())
     )
 
+async def filter_change_sub_url_v2ray_service(event) -> bool:
+    return (
+        await filter_user_move(event) and                              
+        str(event.data.decode()).startswith(InlineButtonsData.CHANGE_URL_V2RAY_SERVICE.decode())
+    )
 
 # endregion

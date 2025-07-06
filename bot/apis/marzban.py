@@ -7,6 +7,15 @@ from schemas import marzban_schemas
 
 # endregion
 
+class MarzbanResetStrategy:
+    NO_RESET_STRATEGY = "no_reset"
+    DAY_RESET_STRATEGY = "day"
+    WEEK_RESET_STRATEGY = "week"
+    MONTH_RESET_STRATEGY = "month"
+    YEAR_RESET_STRATEGY = "year"
+
+
+
 class MarzbanClient:
     
     def __init__(self):
@@ -21,7 +30,7 @@ class MarzbanClient:
         }
         self.__user_url = f"{MARZBAN_BASE_API_URL}/user/"
         self.__admin_url = f"{MARZBAN_BASE_API_URL}/admin/"
-    
+        
     async def get_token(self, marzban_sername: Optional[str] = MARZBAN_USERNAME, marzban_password: Optional[str] = MARZBAN_PASSWORD) -> bool:
         try:
             
@@ -56,12 +65,16 @@ class MarzbanClient:
         data_volume: int,
         expire_timestap: int,
         note: Optional[str] = "mmd-v2rayhub-telegram-bot",
-        data_limit_reset_strategy: Optional[str] = "no_reset",
+        data_limit_reset_strategy: Optional[str] = MarzbanResetStrategy.NO_RESET_STRATEGY,
         vless_inbounds: List[str] = ["VLESS WS Header NoTLS", "VLESS TCP REALITY", "VLESS TCP Header NoTLS info"],
         vmess_inbounds: List[str] = ["VMESS TCP NOTLS info"],
     ) -> marzban_schemas.UserRead | None:
         
         try:
+            
+            if data_volume == 0:
+                data_volume = 5 * 1024 * 1024 * 1024
+                data_limit_reset_strategy = MarzbanResetStrategy.DAY_RESET_STRATEGY
             
             data = marzban_schemas.UserCreate(
                 username=username,
@@ -72,7 +85,7 @@ class MarzbanClient:
                 proxies=marzban_schemas.Proxies(vmess=marzban_schemas.ProxyAttr(), vless=marzban_schemas.ProxyAttr()),
                 inbounds=marzban_schemas.Inbounds(vless=vless_inbounds, vmess=vmess_inbounds)
             )
-        
+                    
             async with httpx.AsyncClient(follow_redirects=True, verify=False) as httpx_client:
                 
                 create_user_response = await httpx_client.post(
@@ -80,7 +93,7 @@ class MarzbanClient:
                     data=data.model_dump_json(indent=4),
                     headers=self.__headers,
                 )
-                
+                                
                 if create_user_response.status_code == 401:
                     if not await self.get_token():
                         return None
@@ -133,13 +146,17 @@ class MarzbanClient:
         data_volume: int,
         expire_timestap: int,
         note: Optional[str] = "mmd-v2rayhub-telegram-bot",
-        data_limit_reset_strategy: Optional[str] = "no_reset",
+        data_limit_reset_strategy: Optional[str] = MarzbanResetStrategy.NO_RESET_STRATEGY,
         vless_inbounds: List[str] = ["VLESS WS Header NoTLS", "VLESS TCP REALITY", "VLESS TCP Header NoTLS info"],
         vmess_inbounds: List[str] = ["VMESS TCP NOTLS info"],
     ) -> marzban_schemas.UserRead | None:
         
         try:
             
+            if data_volume == 0:
+                data_volume = 5 * 1024 * 1024 * 1024
+                data_limit_reset_strategy = MarzbanResetStrategy.DAY_RESET_STRATEGY
+
             user_geted = await self.get_user(username=username)
             
             if not user_geted:
@@ -191,7 +208,6 @@ class MarzbanClient:
         
         try:
             
-            
             async with httpx.AsyncClient(follow_redirects=True, verify=False) as httpx_client:
                 
                 get_user_response = await httpx_client.delete(
@@ -200,12 +216,12 @@ class MarzbanClient:
                 )
                 
                 if get_user_response.status_code == 404:
-                    return None
+                    return True
                 elif get_user_response.status_code == 401:
                     if not await self.get_token():
                         return None
                     return self.delete_user(username=username)
-                elif get_user_response != 200:
+                elif get_user_response.status_code != 200:
                     return False
                 
                 return True
@@ -214,4 +230,28 @@ class MarzbanClient:
         except Exception as e:
             print(e)
             return False
+    
+    async def change_sub_url(self, username: str) -> marzban_schemas.UserRead | None:
+        try:
+            
+            async with httpx.AsyncClient(follow_redirects=True, verify=False) as httpx_client:
+                
+                change_sub_url_response = await httpx_client.post(
+                    url=f"{self.__user_url}{username}/revoke_sub",
+                    headers=self.__headers,
+                )
+                                
+                if change_sub_url_response.status_code == 401:
+                    if not await self.get_token():
+                        return None
+                    return self.change_sub_url(username=username)
+                elif change_sub_url_response.status_code != 200:
+                    return None
+                
+                response_schemas = marzban_schemas.UserRead(**change_sub_url_response.json())
+                return response_schemas
         
+        except Exception as e:
+            print(e)
+            return None
+    

@@ -79,17 +79,18 @@ async def service_check_deadline_cron() -> None:
                         try:
                             
                             if service.is_test_service:
-                        
-                                msg = (
-                                    case["text_func"](service.service_username, case["day_offset"]) if case["day_offset"] >= 1
-                                    else expired_deadline_notif(service.service_username)
-                                )
                                 
-                                await client.send_message(PeerUser(service.user_id), msg)
-                                service.expired_notification_number = case["notification_num"] + 1
-                        
-                                if case["day_offset"] < 1 and await MarzbanClient().delete_user(username=service.service_username):
-                                    service.service_is_deleted = True
+                                if case["day_offset"] >= 1:
+                                    
+                                    await client.send_message(PeerUser(service.user_id), case["text_func"](service.service_username, case["day_offset"]))
+                                    service.expired_notification_number = case["notification_num"] + 1
+                                
+                                else:
+                                    
+                                    if await MarzbanClient().delete_user(username=service.service_username):
+                                        await client.send_message(PeerUser(service.user_id), expired_deadline_notif(service.service_username))
+                                        service.service_is_deleted = True
+                                        service.expired_notification_number = case["notification_num"] + 1
                         
                             else:
                         
