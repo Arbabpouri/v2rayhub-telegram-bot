@@ -124,7 +124,10 @@ async def service_check_volume_cron() -> None:
         with SessionLocal() as  session:
             
             marzban_client = MarzbanClient()
-            services = session.query(V2rayServiceModel).filter_by(service_is_deleted=False).all()
+            services = session.query(V2rayServiceModel).filter(
+                V2rayServiceModel.service_is_deleted == False,
+                V2rayServiceModel.service_volume != 0,
+            ).all()
             
             for service in services:
                 

@@ -232,7 +232,7 @@ async def help(event: Message) -> None:
     try:
         await event.reply(
             StringsVariableChangable.HELP, 
-            buttons=(InlineButtons.RULES, UrlButtons.support_channel(ConfigVariableChangable.SUPPORT_CHANNEL_URL))
+            buttons=(InlineButtons.RULES, await UrlButtons.support_channel(ConfigVariableChangable.SUPPORT_CHANNEL_URL))
         )
     
     finally:

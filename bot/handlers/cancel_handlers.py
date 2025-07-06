@@ -13,7 +13,7 @@ from settings.client import client
 
 # region CallBackQuery Handlers
 
-# CallbackQuery handler, cancel and delete step
+# CallbackQuery handler, cancel user input and delete step (with inline button)
 @client.on(event=CallbackQuery(data=InlineButtonsData.CANCEL_USER))
 async def cancel_user_inline(event: CallbackQuery.Event) -> None:
     
@@ -29,7 +29,7 @@ async def cancel_user_inline(event: CallbackQuery.Event) -> None:
         raise StopPropagation
     
     
-# CallbackQuery handler, cancel and delete step
+# CallbackQuery handler, cancel admin input and delete step (with inline button)
 @client.on(event=CallbackQuery(data=InlineButtonsData.CANCEL_ADMIN))
 async def cancel_admin_inline(event: CallbackQuery.Event) -> None:
     
@@ -49,7 +49,7 @@ async def cancel_admin_inline(event: CallbackQuery.Event) -> None:
 
 # region NewMessage Handlers
 
-# NewMessage Handler, cancel user
+# NewMessage Handler, cancel user input (with text)
 @client.on(event=NewMessage(incoming=True, pattern=fr"({TextButtonsString.CANCEL_USER})"))
 async def cancel_user_text(event: Message) -> None:
     

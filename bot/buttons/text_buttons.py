@@ -7,7 +7,7 @@ class TextButtonsString:
     BUY_V2RAY_SERVICE = "🛒 خرید سرویس"
     TEST_SERVICE = "🧪 تست رایگان"
     DEPOSIT_PANEL = "💵 افزایش موجودی +"
-    HELP = "📋 راهنما "
+    HELP = "📋 راهنما"
     CONTACT_US = "📨 پشتیبانی"
     REFERRAL = "• 👤 دعوت دوستان"
     BACK_TO_START = "🔙 بازگشت به منو"
