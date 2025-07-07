@@ -9,9 +9,6 @@ class TextButtonsString:
     DEPOSIT_PANEL = "💵 افزایش موجودی +"
     HELP = "📋 راهنما"
     CONTACT_US = "📨 پشتیبانی"
-    REFERRAL = "• 👤 دعوت دوستان"
-    BACK_TO_START = "🔙 بازگشت به منو"
-    DEPOSIT_WITH_CARD = "💳 کارت به کارت"
     CANCEL_USER = "🏠 بازگشت به منوی اصلی"
 
 
@@ -32,18 +29,6 @@ class TextButtons:
         (
             Button.text(text=TextButtonsString.HELP, resize=True, single_use=False),
             Button.text(text=TextButtonsString.CONTACT_US, resize=True, single_use=False),
-        ),
-    )
-
-    DEPOSIT_PLAN = (
-        (
-            Button.text(text=TextButtonsString.DEPOSIT_WITH_CARD, resize=True, single_use=True),
-        ),
-        (
-            Button.text(text=TextButtonsString.REFERRAL, resize=True, single_use=True),
-        ),
-        (
-            Button.text(text=TextButtonsString.BACK_TO_START, resize=True, single_use=True),
         ),
     )
 

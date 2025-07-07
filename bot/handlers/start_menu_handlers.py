@@ -23,12 +23,10 @@ from settings.strings import (
     SELECT_SERVICE,
     SERVICE_NOT_FOUND,
     my_account_info,
-    referral_reply,
-    referral_banner,
     show_v2ray_service,
     StringsVariableChangable,
 )
-from settings.config import REFERRAL_IMAGE_ADDRESS, ConfigVariableChangable
+from settings.config import ConfigVariableChangable
 from settings.client import client
 from settings.database import SessionLocal, UserModel, V2rayPlansModel, V2rayServiceModel
 
@@ -219,7 +217,7 @@ async def my_account(event: Message) -> None:
         
         with SessionLocal() as session:
             user = session.query(UserModel).filter_by(user_id=event.sender_id).first()
-            await event.reply(my_account_info(user=user), buttons=TextButtons.START_MENU)
+            await event.reply(my_account_info(user=user), buttons=InlineButtons)
         
     finally:
         raise StopPropagation
@@ -256,26 +254,10 @@ async def deposit(event: Message) -> None:
     
     try:
     
-        await event.reply(SELECT, buttons=TextButtons.DEPOSIT_PLAN)
+        await event.reply(SELECT, buttons=InlineButtons.DEPOSIT_PLAN)
     
     finally:
         raise StopPropagation
     
-    
-# NewMessage handler, send referral banner
-@client.on(event=NewMessage(incoming=True, pattern=fr"({TextButtonsString.REFERRAL})", func=filter_user_move))
-async def referral(event: Message) -> None:
-    
-    try:
-    
-        with SessionLocal() as session:
-            user = session.query(UserModel).filter_by(user_id=event.sender_id).first()
-            message = await client.send_file(entity=event.chat_id, file=REFERRAL_IMAGE_ADDRESS, caption=referral_banner(event.sender_id))
-            await client.send_message(entity=event.chat_id, message=referral_reply(user), buttons=TextButtons.DEPOSIT_PLAN, reply_to=message)
-    except Exception as e:
-        print(e)
-
-    finally:
-        raise StopPropagation
 
 # endregion

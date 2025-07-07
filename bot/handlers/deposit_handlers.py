@@ -7,7 +7,7 @@ from buttons.inline_buttons import InlineButtons, InlineButtonsData
 from buttons.text_buttons import TextButtons, TextButtonsString
 from functions.step_functions import Parts, set_step, delete_step, get_user_step
 from settings.client import client
-from settings.config import FACTORS_CHANNEL_ID, ConfigVariableChangable
+from settings.config import REFERRAL_IMAGE_ADDRESS, FACTORS_CHANNEL_ID, ConfigVariableChangable
 from settings.strings import (
     ERROR,
     DEACTIVE,
@@ -17,6 +17,8 @@ from settings.strings import (
     factor_geted,
     send_factor_to_admin,
     factor_status_to_user,
+    referral_reply,
+    referral_banner,
 )
 from functions.filters_functions import (
     filter_user_move,
@@ -91,6 +93,43 @@ async def reject_factor(event: CallbackQuery.Event) -> None:
     except Exception as e:
         print(e)
     
+    finally:
+        raise StopPropagation
+
+
+# CallBackQuery Handler, send referral banner
+@client.on(event=CallbackQuery(data=InlineButtonsData.REFERRAL, func=filter_user_move))
+async def referral(event: CallbackQuery.Event) -> None:
+    
+    try:
+        await event.delete()
+        
+        with SessionLocal() as session:
+            user = session.query(UserModel).filter_by(user_id=event.sender_id).first()
+            message = await client.send_file(entity=event.chat_id, file=REFERRAL_IMAGE_ADDRESS, caption=referral_banner(event.sender_id))
+            await client.send_message(entity=event.chat_id, message=referral_reply(user), buttons=TextButtons.DEPOSIT_PLAN, reply_to=message)
+    
+    except Exception as e:
+        print(e)
+
+    finally:
+        raise StopPropagation
+
+
+# CallBackQuery Handler, deposit with card
+@client.on(event=CallbackQuery(data=InlineButtonsData.DEPOSIT_WITH_CARD, func=filter_user_move))
+async def deposit_with_card(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        if not ConfigVariableChangable.ACTIVE_DEACTIVE_DEPOSIT_CARD:
+            await event.edit(DEACTIVE)
+            return
+        
+        set_step(event.sender_id, Parts.GET_NUMBER_FOR_DEPOSIT_CARD)
+        await event.delete()
+        await event.reply(NUMBER_FOR_DEPOSIT_CARD, buttons=TextButtons.CANCEL_USER)
+        
     finally:
         raise StopPropagation
 

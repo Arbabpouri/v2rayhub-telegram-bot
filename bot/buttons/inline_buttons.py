@@ -1,13 +1,16 @@
 from telethon import Button
 from typing import Iterable
 from enum import IntEnum
-from models import ChannelModel
+from models.channel_model import ChannelModel
 from models.v2ray_models import V2rayPlansModel, V2rayServiceModel
+from models.deposit_model import DepositModel
 from settings.config import ConfigVariableChangable
 
 # All Inline Button Data
 class InlineButtonsData:
     
+    DEPOSIT_WITH_CARD = b"DEPOSIT_WITH_CARD"
+    REFERRAL = b"REFERRAL"
     BOT_STATS = b"BOT_STATS"
     ADMIN_SETTING_PANEL = b"ADMIN_SETTING_PANEL"
     USER_SETTING_PANEL = b"USER_SETTING_PANEL"
@@ -98,6 +101,8 @@ class InlineButtonsData:
 # All Inline Button Text
 class InlineButtonString:
     RULES = "⚖️ قوانین"
+    DEPOSIT_WITH_CARD = "💳 کارت به کارت"
+    REFERRAL = "• 👤 دعوت دوستان"
     BOT_STATS = "👥|امار ربات|👥"
     ADMIN_SETTING_PANEL = "👨🏻‍💻|مدیریت ادمین|🧑🏻‍💻"
     USER_SETTING_PANEL = "👀|مدیریت کاربران|👀"
@@ -594,3 +599,13 @@ class InlineButtons:
             Button.inline(text=InlineButtonString.RULES, data=InlineButtonsData.RULES),
         )
     )
+
+    DEPOSIT_PLAN = (
+        (
+            Button.inline(text=InlineButtonString.DEPOSIT_WITH_CARD, data=InlineButtonsData.DEPOSIT_WITH_CARD),
+        ),
+        (
+            Button.inline(text=InlineButtonString.REFERRAL, data=InlineButtonsData.REFERRAL),
+        ),
+    )
+
