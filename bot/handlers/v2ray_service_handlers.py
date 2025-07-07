@@ -187,7 +187,7 @@ async def select_v2ray_service(event: CallbackQuery.Event) -> None:
             
         with SessionLocal() as session:
             
-            service = session.query(V2rayServiceModel).filter_by(id=service_id).first()
+            service = session.query(V2rayServiceModel).filter_by(id=service_id, service_is_deleted=False).first()
             
             if not service:
                 await event.edit(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
@@ -225,7 +225,7 @@ async def show_plans_extension_service(event: CallbackQuery.Event) -> None:
             
         with SessionLocal() as session:
             
-            service = session.query(V2rayServiceModel).filter_by(id=service_id).first()
+            service = session.query(V2rayServiceModel).filter_by(id=service_id, service_is_deleted=False).first()
             
             if not service:
                 await event.respond(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
@@ -267,7 +267,7 @@ async def select_plan_extension_service(event: CallbackQuery.Event) -> None:
             
         with SessionLocal() as session:
             
-            service = session.query(V2rayServiceModel).filter_by(id=service_id).first()
+            service = session.query(V2rayServiceModel).filter_by(id=service_id, service_is_deleted=False).first()
             
             if not service:
                 await event.edit(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
@@ -304,7 +304,7 @@ async def acc_plan_extension_service(event: CallbackQuery.Event) -> None:
             
         with SessionLocal() as session:
             
-            service = session.query(V2rayServiceModel).filter_by(id=service_id).first()
+            service = session.query(V2rayServiceModel).filter_by(id=service_id, service_is_deleted=False).first()
             
             if not service:
                 await event.edit(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
@@ -456,7 +456,7 @@ async def delete_v2ray_service(event: CallbackQuery.Event) -> None:
             
         with SessionLocal() as session:
             
-            service = session.query(V2rayServiceModel).filter_by(id=service_id).first()
+            service = session.query(V2rayServiceModel).filter_by(id=service_id, service_is_deleted=False).first()
             
             if not service:
                 await event.edit(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
@@ -493,7 +493,7 @@ async def acc_delete_v2ray_service(event: CallbackQuery.Event) -> None:
             
         with SessionLocal() as session:
             
-            service = session.query(V2rayServiceModel).filter_by(id=service_id).first()
+            service = session.query(V2rayServiceModel).filter_by(id=service_id, service_is_deleted=False).first()
             
             if not service:
                 await event.edit(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
@@ -535,7 +535,7 @@ async def change_sub_url_v2ray_service(event: CallbackQuery.Event) -> None:
             
         with SessionLocal() as session:
             
-            service = session.query(V2rayServiceModel).filter_by(id=service_id).first()
+            service = session.query(V2rayServiceModel).filter_by(id=service_id, service_is_deleted=False).first()
             
             if not service:
                 await event.edit(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
