@@ -107,7 +107,7 @@ async def referral(event: CallbackQuery.Event) -> None:
         with SessionLocal() as session:
             user = session.query(UserModel).filter_by(user_id=event.sender_id).first()
             message = await client.send_file(entity=event.chat_id, file=REFERRAL_IMAGE_ADDRESS, caption=referral_banner(event.sender_id))
-            await client.send_message(entity=event.chat_id, message=referral_reply(user), buttons=TextButtons.DEPOSIT_PLAN, reply_to=message)
+            await client.send_message(entity=event.chat_id, message=referral_reply(user), reply_to=message)
     
     except Exception as e:
         print(e)
@@ -138,23 +138,6 @@ async def deposit_with_card(event: CallbackQuery.Event) -> None:
 
 
 # region NewMessage Handlers
-
-# NewMessage Handler, deposit with card
-@client.on(event=NewMessage(incoming=True, pattern=fr"({TextButtonsString.DEPOSIT_WITH_CARD})", func=filter_user_move))
-async def deposit_with_card(event: Message) -> None:
-    
-    try:
-        
-        if not ConfigVariableChangable.ACTIVE_DEACTIVE_DEPOSIT_CARD:
-            await event.reply(DEACTIVE, buttons=TextButtons.DEPOSIT_PLAN)
-            return
-        
-        set_step(event.sender_id, Parts.GET_NUMBER_FOR_DEPOSIT_CARD)
-        await event.reply(NUMBER_FOR_DEPOSIT_CARD, buttons=TextButtons.CANCEL_USER)
-        
-    finally:
-        raise StopPropagation
-
 
 # NewMessage Handler, get number for deposit with card
 @client.on(event=NewMessage(incoming=True, pattern=r"^[0-9]*\.?[0-9]*", func=filter_get_number_for_deposit_card))

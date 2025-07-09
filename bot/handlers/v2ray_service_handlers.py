@@ -3,7 +3,7 @@
 import shortuuid
 from io import BytesIO
 from datetime import datetime, timedelta
-from telethon.events import CallbackQuery, StopPropagation
+from telethon.events import CallbackQuery, StopPropagation, NewMessage
 from apis.marzban import MarzbanClient
 from buttons.inline_buttons import InlineButtonsData, InlineButtons, BackToEnum
 from buttons.text_buttons import TextButtons
@@ -19,11 +19,13 @@ from settings.strings import (
     SELECT_PLAN,
     LOW_BALANCE,
     SERVICE_DELETED,
+    ENTER_SERVICE_NAME,
+    service_v2ray_name_edited,
     show_v2ray_service,
     show_plans, 
 )
 from functions.qrcode_functions import make_qrcode
-from functions.step_functions import Parts, set_step, delete_step
+from functions.step_functions import Parts, set_step, delete_step, get_user_step
 from functions.filters_functions import (
     filter_user_move,
     filter_delete_v2ray_service,
@@ -36,11 +38,52 @@ from functions.filters_functions import (
     filter_show_plans_extension_service,
     filter_select_plan_extension_service,
     filter_acc_plan_extension_service,
+    filter_help_manage_v2ray,
+    filter_change_v2ray_service_name_set_step,
+    filter_change_v2ray_service_name,
+    filter_v2ray_service_setting_panel,
 )
 
 # endregion
 
 # region CallbackQuery Handlers
+
+# CallbackQuery Handler, select v2ray service for show info
+@client.on(event=CallbackQuery(func=filter_v2ray_service_setting_panel))
+async def v2ray_service_setting_panel(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        service_id = str(event.data.decode()).replace(InlineButtonsData.V2RAY_SERVICE_SETTING_PANEL.decode(), '')
+        
+        if not service_id.isnumeric():
+            return
+        
+        service_id = int(service_id)
+            
+        with SessionLocal() as session:
+            
+            service = session.query(V2rayServiceModel).filter_by(id=service_id, service_is_deleted=False).first()
+            
+            if not service:
+                await event.edit(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
+                return
+            
+            marzban_client = MarzbanClient()
+            service_info = await marzban_client.get_user(username=service.service_username)
+                
+            await event.edit(
+                show_v2ray_service(service, service_info.status if service_info else None),
+                buttons=InlineButtons.v2ray_service_settings(service=service),
+                parse_mode='html',
+            )
+    
+    except Exception as e:
+        print(e)
+        
+    finally:
+        raise StopPropagation
+
 
 # CallbackQuery Handler, select plan for buy
 @client.on(event=CallbackQuery(func=filter_buy_v2ray_plan))
@@ -100,7 +143,7 @@ async def acc_buy_v2ray_plan(event: CallbackQuery.Event) -> None:
             if user.balance < plan.plan_price:
                 
                 await event.delete()
-                await event.respond(LOW_BALANCE, buttons=TextButtons.DEPOSIT_PLAN)
+                await event.respond(LOW_BALANCE, buttons=InlineButtons.DEPOSIT_PLAN)
                 return
             
             wait_message = await event.respond(WAIT)
@@ -109,9 +152,11 @@ async def acc_buy_v2ray_plan(event: CallbackQuery.Event) -> None:
             
             marzban = MarzbanClient()
             
+            service_id = shortuuid.uuid()[:8]
+            
             service = V2rayServiceModel(
-                service_id=shortuuid.uuid(),
-                service_name=str(event.sender_id),
+                service_id=service_id,
+                service_name=service_id,
                 service_volume=plan.plan_volume,
                 service_user_limit=plan.plan_user_limit,
                 service_created_time=time_now,
@@ -267,7 +312,7 @@ async def select_plan_extension_service(event: CallbackQuery.Event) -> None:
             
         with SessionLocal() as session:
             
-            service = session.query(V2rayServiceModel).filter_by(id=service_id, service_is_deleted=False).first()
+            service = session.query(V2rayServiceModel).filter_by(user_id=event.sender_id, id=service_id, service_is_deleted=False).first()
             
             if not service:
                 await event.edit(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
@@ -304,7 +349,7 @@ async def acc_plan_extension_service(event: CallbackQuery.Event) -> None:
             
         with SessionLocal() as session:
             
-            service = session.query(V2rayServiceModel).filter_by(id=service_id, service_is_deleted=False).first()
+            service = session.query(V2rayServiceModel).filter_by(user_id=event.sender_id, id=service_id, service_is_deleted=False).first()
             
             if not service:
                 await event.edit(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
@@ -320,13 +365,14 @@ async def acc_plan_extension_service(event: CallbackQuery.Event) -> None:
             
             if user.balance < plan.plan_price:
                 await event.delete()
-                await event.respond(LOW_BALANCE, buttons=TextButtons.DEPOSIT_PLAN)
+                await event.respond(LOW_BALANCE, buttons=InlineButtons.DEPOSIT_PLAN)
                 return
             
             user.balance -= plan.plan_price
             service.service_expire_time += timedelta(days=plan.plan_deadline)
             service.service_volume += plan.plan_volume
             service.service_user_limit = 0 if min(service.service_user_limit, plan.plan_user_limit) == 0 else max(service.service_user_limit, plan.plan_user_limit)
+            service.is_test_service = False
             
             marzban_client = MarzbanClient()
             
@@ -334,7 +380,6 @@ async def acc_plan_extension_service(event: CallbackQuery.Event) -> None:
                 username=service.service_username,
                 data_volume=service.service_volume * 1024 * 1024 * 1024, # GB to Bytes,
                 expire_timestap=int(service.service_expire_time.timestamp()),
-                # data_limit_reset_strategy='no-reset',
             )
             
             if not modify_service:
@@ -427,12 +472,16 @@ async def v2ray_service_qrcode(event: CallbackQuery.Event) -> None:
 
 
 # CallbackQuery Handler, show v2ray service helps
-@client.on(event=CallbackQuery(data=InlineButtonsData.HELP_MANAGE_V2RAY_SERVICE, func=filter_user_move))
-async def select_v2ray_service(event: CallbackQuery.Event) -> None:
+@client.on(event=CallbackQuery(func=filter_help_manage_v2ray))
+async def v2ray_service_helps(event: CallbackQuery.Event) -> None:
     
     try:
-        
-        await event.edit(V2RAY_SERVICE_HELP, buttons=InlineButtons.back_to(BackToEnum.SHOW_SERVICES))
+
+        service_id = str(event.data.decode()).replace(InlineButtonsData.HELP_MANAGE_V2RAY_SERVICE.decode(), '')
+        if not service_id.isnumeric():
+            return
+        service_id = int(service_id)
+        await event.edit(V2RAY_SERVICE_HELP, buttons=InlineButtons.back_to(InlineButtonsData.select_v2ray_service(service_id)))
     
     except Exception as e:
         print(e)
@@ -578,6 +627,77 @@ async def change_sub_url_v2ray_service(event: CallbackQuery.Event) -> None:
         print(e)
         
     finally:
+        raise StopPropagation
+
+
+# CallbackQuery Handler, select v2ray service for show info
+@client.on(event=CallbackQuery(func=filter_change_v2ray_service_name_set_step))
+async def change_v2ray_service_name_set_step(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        service_id = str(event.data.decode()).replace(InlineButtonsData.CHANGE_V2RAY_SERVICE_NAME.decode(), '')
+        
+        if not service_id.isnumeric():
+            return
+        
+        service_id = int(service_id)
+            
+        with SessionLocal() as session:
+            
+            service = session.query(V2rayServiceModel).filter_by(id=service_id, service_is_deleted=False).first()
+            
+            if not service:
+                await event.edit(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
+                return
+        
+            set_step(event.sender_id, Parts.CHANGE_V2RAY_SERVICE_NAME, number_geted=service.id)
+            
+        await event.delete()
+        await event.respond(ENTER_SERVICE_NAME, buttons=TextButtons.CANCEL_USER, parse_mode='html')
+    
+    except Exception as e:
+        print(e)
+        
+    finally:
+        raise StopPropagation
+
+
+# endregion
+
+
+# region NewMessage Handlers
+
+# NewMessage Handler, change v2ray service name
+@client.on(event=NewMessage(incoming=True, pattern=r"[A-Za-z0-9 ]{0,50}$", func=filter_change_v2ray_service_name))
+async def change_v2ray_service_name(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        user_step = get_user_step(event.sender_id)
+        new_name = str(event.message.message)
+        
+        with SessionLocal() as session:
+            
+            service = session.query(V2rayServiceModel).filter_by(id=user_step.number_geted).first()
+            
+            if not service:
+                
+                await event.reply(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(BackToEnum.SHOW_SERVICES))
+                return
+            
+            service.service_name = new_name
+            session.commit()
+            
+            await event.reply(service_v2ray_name_edited(new_name), buttons=InlineButtons.back_to(InlineButtonsData.select_v2ray_service(user_step.number_geted)))
+            
+        
+    except Exception as e:
+        print("error in change_sub_url_v2ray_service :", e)
+        await event.reply(ERROR, buttons=InlineButtons.back_to(InlineButtonsData.select_v2ray_service(user_step.number_geted)))
+        
+    finally:
+        delete_step(event.sender_id)
         raise StopPropagation
 
 

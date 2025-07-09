@@ -3,7 +3,6 @@ from typing import Iterable
 from enum import IntEnum
 from models.channel_model import ChannelModel
 from models.v2ray_models import V2rayPlansModel, V2rayServiceModel
-from models.deposit_model import DepositModel
 from settings.config import ConfigVariableChangable
 
 # All Inline Button Data
@@ -75,11 +74,16 @@ class InlineButtonsData:
     SELECT_PLAN_EXTENSION_SERVICE = b"SELECT_PLAN_EXTENSION_SERVICE_"
     ACC_EXTENSION_V2RAY_SERVICE = b"ACC_EXTENSION_V2RAY_SERVICE_"
     CHANGE_URL_V2RAY_SERVICE = b"CHANGE_URL_V2RAY_SERVICE_"
-    HELP_MANAGE_V2RAY_SERVICE = b"HELP_MANAGE_V2RAY_SERVICE"
+    HELP_MANAGE_V2RAY_SERVICE = b"HELP_MANAGE_V2RAY_SERVICE_"
     DELETE_V2RAY_SERVICE = b"DELETE_V2RAY_SERVICE_"
     ACC_DELETE_V2RAY_SERVICE = b"ACC_DELETE_V2RAY_SERVICE"
     GET_V2RAY_SERVICE_QRCODE = b"GET_V2RAY_SERVICE_QRCODE_"
+    CHANGE_V2RAY_SERVICE_NAME = b"CHANGE_V2RAY_SERVICE_NAME_"
+    V2RAY_SERVICE_SETTING_PANEL = b"V2RAY_SERVICE_SETTING_PANEL_"
     
+    v2ray_service_setting_panel = lambda service_id: f"{InlineButtonsData.V2RAY_SERVICE_SETTING_PANEL.decode()}{service_id}".encode()
+    change_v2ray_service_name = lambda service_id: f"{InlineButtonsData.CHANGE_V2RAY_SERVICE_NAME.decode()}{service_id}".encode()
+    help_manage_v2ray_service = lambda service_id: f"{InlineButtonsData.HELP_MANAGE_V2RAY_SERVICE.decode()}{service_id}".encode()
     change_url_v2ray_service = lambda service_id: f"{InlineButtonsData.CHANGE_URL_V2RAY_SERVICE.decode()}{service_id}".encode()
     get_v2ray_service_qrcode = lambda service_id: f"{InlineButtonsData.GET_V2RAY_SERVICE_QRCODE.decode()}{service_id}".encode()
     acc_delete_v2ray_service = lambda service_id: f"{InlineButtonsData.ACC_DELETE_V2RAY_SERVICE.decode()}{service_id}".encode()
@@ -141,7 +145,7 @@ class InlineButtonString:
     V2RAY_MANAGMENT = "⚡|مدیریت V2Ray|⚡"
     JOINED_IN_CHANNEL = "تایید عضویت ✅"
     I_UNDERSTAND = "⁉ متوجه شدم"
-    BACK = "🔙 بازگشت"
+    BACK = "🏠 بازگشت"
     ACC = "✅ تایید"
     REJECT = "❌ رد"
     PLANS_SETTING = "📌 | تنظیمات سرویس ها"
@@ -150,32 +154,25 @@ class InlineButtonString:
     DELETE_PLAN = "❌ | حذف پلن"
     UNLIMITED = "🔥 بدون محدودیت (نامحدود)"
     EXTENSION_SERVICE = "• 🛒 تمدید سرویس"
-    DELETE_V2RAY_SERVICE = "• 🗑 حذف سرویس"
-    CHANGE_URL_V2RAY_SERVICE = "• ♻️ تغییر لینک سرویس"
-    HELP_MANAGE_V2RAY_SERVICE = "• 🔖 راهنمای مدیریت سرویس"
+    DELETE_V2RAY_SERVICE = "🗑 حذف سرویس"
+    CHANGE_URL_V2RAY_SERVICE = "♻️ تغییر لینک"
+    HELP_MANAGE_V2RAY_SERVICE = "🔖 راهنما"
     HELP_CONNECT_C2RAY_SERVICE = "• 💡راهنمای اتصال"
-    GET_SERVICE_QRCODE = "• 📲 دریافت QR کد سرویس"
+    GET_SERVICE_QRCODE = "◽️ دریافت QR کد"
+    CHANGE_V2RAY_SERVICE_NAME = "📝 تغییر نام"
     ACTIVE_DEACTIVE_BUTTONS_PANEL = "📌 | فعال/غیرفعال کردن بخش ها"
+    V2RAY_SERVICE_SETTING_PANEL = "• ⚙️ تنظیمات سرویس"
     ACTIVE_DEACTIVE_TEST_V2RAY = lambda is_active:  f"🦠 تست v2ray {'✅' if is_active else '❌'}"
     ACTIVE_DEACTIVE_SELL_SERVICE = lambda is_active:  f"🛍 فروش سرویس {'✅' if is_active else '❌'}"
     ACTIVE_DEACTIVE_DEPOSIT_CARD = lambda is_active:  f"💳 شارژ حساب با کارت {'✅' if is_active else '❌'}"
-
-
-    @staticmethod
-    def show_plan(plan: V2rayPlansModel) -> str:
-        text = "✈|"
-        text += f"{plan.plan_volume} گیگ|" if plan.plan_volume else "نامحدود|"
-        text += f"{plan.plan_user_limit} کاربره|" if plan.plan_user_limit else "بدون محدودیت|"
-        text += f"{plan.plan_deadline} روزه|{plan.plan_price:,} تومان"
-        return text
             
             
     @staticmethod
     def show_service(service: V2rayServiceModel) -> str:
-        text = "✨|"
-        text += f"{service.service_volume} گیگ|" if service.service_volume else "نامحدود|"
-        text += f"{service.service_user_limit} کاربره|" if service.service_user_limit else "بدون محدودیت|"
-        text += f"{(service.service_expire_time - service.service_created_time).days} روزه|{service.service_price:,} تومان"
+        text = "📦 "
+        text += f"{service.service_volume} گیگ  |  " if service.service_volume else "  نامحدود♾️|  "
+        text += service.service_name
+
         return text
 
 
@@ -224,7 +221,7 @@ class InlineButtons:
         return Button.inline(text=InlineButtonString.JOINED_IN_CHANNEL, data=InlineButtonsData.joined_in_channel(user_id))
         
     @staticmethod
-    def back_to(back_to: BackToEnum):
+    def back_to(back_to: BackToEnum | bytes):
         
         match (back_to):
             
@@ -258,9 +255,8 @@ class InlineButtons:
             
             case _:
                 text = InlineButtonString.BACK
-                data = None
+                data = back_to
                 
-        
         return Button.inline(text=text, data=data)
 
     @staticmethod
@@ -278,7 +274,7 @@ class InlineButtons:
         for plan in plans:
             buttons.append(
                 (
-                    Button.inline(text=InlineButtonString.show_plan(plan=plan), data=InlineButtonsData.show_v2ray_plans(plan_id=plan.id)),
+                    Button.inline(text=plan.plan_name, data=InlineButtonsData.show_v2ray_plans(plan_id=plan.id)),
                     Button.inline(text=InlineButtonString.DELETE_PLAN, data=InlineButtonsData.delete_v2ray_plan(plan.id)),
                 )
             )
@@ -298,7 +294,7 @@ class InlineButtons:
         for plan in plans:
             buttons.append(
                 (
-                    Button.inline(text=InlineButtonString.show_plan(plan=plan), data=InlineButtonsData.buy_v2ray_service(plan_id=plan.id)),
+                    Button.inline(text=plan.plan_name, data=InlineButtonsData.buy_v2ray_service(plan_id=plan.id)),
                 )
             )
         
@@ -356,27 +352,34 @@ class InlineButtons:
 
     @staticmethod
     def service_works(service: V2rayServiceModel):
-        if service.is_test_service:
-            return InlineButtons.back_to(BackToEnum.SHOW_SERVICES)
         
         return (
             (
                 Button.url(text=InlineButtonString.HELP_CONNECT_C2RAY_SERVICE, url="https://t.me/KobsKobs"),
             ),
             (
+                Button.inline(text=InlineButtonString.V2RAY_SERVICE_SETTING_PANEL, data=InlineButtonsData.v2ray_service_setting_panel(service.id)),
                 Button.inline(text=InlineButtonString.EXTENSION_SERVICE, data=InlineButtonsData.extension_service(service.id)),
             ),
+            (
+                InlineButtons.back_to(BackToEnum.SHOW_SERVICES),
+            ),
+        )
+
+    @staticmethod
+    def v2ray_service_settings(service: V2rayServiceModel):
+        return (
             (
                 Button.inline(text=InlineButtonString.CHANGE_URL_V2RAY_SERVICE, data=InlineButtonsData.change_url_v2ray_service(service.id)),
                 Button.inline(text=InlineButtonString.GET_SERVICE_QRCODE, data=InlineButtonsData.get_v2ray_service_qrcode(service.id)),
             ),
             (
-                Button.inline(text=InlineButtonString.HELP_MANAGE_V2RAY_SERVICE, data=InlineButtonsData.HELP_MANAGE_V2RAY_SERVICE),
                 Button.inline(text=InlineButtonString.DELETE_V2RAY_SERVICE, data=InlineButtonsData.delete_v2ray_service(service.id)),
-                
+                Button.inline(text=InlineButtonString.CHANGE_V2RAY_SERVICE_NAME, data=InlineButtonsData.change_v2ray_service_name(service.id)),
             ),
             (
-                InlineButtons.back_to(BackToEnum.SHOW_SERVICES),
+                InlineButtons.back_to(InlineButtonsData.select_v2ray_service(service.id)),
+                Button.inline(text=InlineButtonString.HELP_MANAGE_V2RAY_SERVICE, data=InlineButtonsData.help_manage_v2ray_service(service.id)),
             ),
         )
 
@@ -388,7 +391,7 @@ class InlineButtons:
             buttons.append(
                 (
                     Button.inline(
-                        text=InlineButtonString.show_plan(plan=plan), 
+                        text=plan.plan_name, 
                         data=InlineButtonsData.select_plan_extension_service(service_id=service_id, plan_id=plan.id)
                     ),
                 )

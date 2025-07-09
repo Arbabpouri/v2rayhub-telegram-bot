@@ -95,9 +95,11 @@ async def test_service(event: Message) -> None:
 
             marzban = MarzbanClient()
             
+            service_id = shortuuid.uuid()[:8]
+            
             service = V2rayServiceModel(
-                service_id=shortuuid.uuid(),
-                service_name=str(event.sender_id),
+                service_id=service_id,
+                service_name=service_id,
                 service_volume=ConfigVariableChangable.TEST_V2RAY_VOLUME,
                 service_user_limit=1,
                 is_test_service=True,
@@ -217,7 +219,7 @@ async def my_account(event: Message) -> None:
         
         with SessionLocal() as session:
             user = session.query(UserModel).filter_by(user_id=event.sender_id).first()
-            await event.reply(my_account_info(user=user), buttons=InlineButtons)
+            await event.reply(my_account_info(user=user))
         
     finally:
         raise StopPropagation

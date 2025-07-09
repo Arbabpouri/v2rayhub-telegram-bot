@@ -8,6 +8,7 @@ from settings.database import Base
 
 class V2rayPlansModel(Base):
     __tablename__ = "v2ray-plans"
+    plan_name: Mapped[str]
     plan_id: Mapped[str] = mapped_column(String(40), default=shortuuid.uuid, unique=True)
     plan_volume: Mapped[int] = mapped_column()  # if plan_volume == 0 -> unlimited volume
     plan_deadline: Mapped[int]
@@ -36,6 +37,7 @@ class V2rayServiceModel(Base):
     
     @hybrid_property
     def service_username(self) -> str:
-        return f"{self.service_id}-{self.service_name}"
+        return self.service_id  # you can change it
+    
     
 from models.user_model import UserModel

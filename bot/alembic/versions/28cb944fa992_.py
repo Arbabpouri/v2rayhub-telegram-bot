@@ -1,8 +1,8 @@
 """empty message
 
-Revision ID: 946291c97a2e
+Revision ID: 28cb944fa992
 Revises: 
-Create Date: 2025-07-05 11:21:56.703275
+Create Date: 2025-07-09 17:56:03.912430
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '946291c97a2e'
+revision: str = '28cb944fa992'
 down_revision: Union[str, None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -61,6 +61,7 @@ def upgrade() -> None:
     sa.UniqueConstraint('user_id')
     )
     op.create_table('v2ray-plans',
+    sa.Column('plan_name', sa.String(), nullable=False),
     sa.Column('plan_id', sa.String(length=40), nullable=False),
     sa.Column('plan_volume', sa.Integer(), nullable=False),
     sa.Column('plan_deadline', sa.Integer(), nullable=False),

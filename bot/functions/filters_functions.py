@@ -349,6 +349,16 @@ async def filter_add_v2ray_plan_get_price(event) -> bool:
         await user_is_admin(user_id=event.sender_id)
     )
 
+async def filter_add_v2ray_plan_get_name(event) -> bool:
+    if not event.is_private:
+        return False
+    user_step = get_user_step(event.sender_id)
+    return (
+        user_step and
+        user_step.step == Parts.ADD_V2RAY_PLAN_GET_NAME and 
+        await user_is_admin(user_id=event.sender_id)
+    )
+
 async def filter_delete_v2ray_plan(event) -> bool:
     return (
         await filter_admin_move(event) and
@@ -420,6 +430,33 @@ async def filter_change_sub_url_v2ray_service(event) -> bool:
     return (
         await filter_user_move(event) and                              
         str(event.data.decode()).startswith(InlineButtonsData.CHANGE_URL_V2RAY_SERVICE.decode())
+    )
+
+async def filter_help_manage_v2ray(event) -> bool:
+    return (
+        await filter_user_move(event) and
+        str(event.data.decode()).startswith(InlineButtonsData.HELP_MANAGE_V2RAY_SERVICE.decode())
+    )
+    
+async def filter_change_v2ray_service_name_set_step(event) -> bool:
+    return (
+        await filter_user_move(event) and
+        str(event.data.decode()).startswith(InlineButtonsData.CHANGE_V2RAY_SERVICE_NAME.decode())
+    )
+ 
+async def filter_v2ray_service_setting_panel(event) -> bool:
+    return (
+        await filter_user_move(event) and
+        str(event.data.decode()).startswith(InlineButtonsData.V2RAY_SERVICE_SETTING_PANEL.decode())
+    )
+
+async def filter_change_v2ray_service_name(event) -> bool:
+    if not event.is_private:
+        return False
+    user_step = get_user_step(event.sender_id)
+    return (
+        user_step and
+        user_step.step == Parts.CHANGE_V2RAY_SERVICE_NAME
     )
 
 # endregion

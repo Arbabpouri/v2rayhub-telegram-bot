@@ -52,9 +52,9 @@ class Parts:
     ADD_V2RAY_PLAN_GET_PRICE = 37
     GET_TEST_V2RAY = 38
     BUY_V2RAY_SERVICE = 39
+    CHANGE_V2RAY_SERVICE_NAME = 40
+    ADD_V2RAY_PLAN_GET_NAME = 41
      
-    
-    
 
 redis_client = redis.Redis(host='127.0.0.1', port=6379, db=0)
 
@@ -63,6 +63,7 @@ class UserStep(BaseModel):
     step: int
     user_geted: int | None = None
     number_geted: int | float | None = None
+    text: str | None = None
     v2ray_volume: int | None = None
     v2ray_deadline: int | None = None
     v2ray_price: float | int | None = None
@@ -72,6 +73,7 @@ def set_step(
     user_id: int, 
     step: int, 
     user_geted: int | None = None, 
+    text: str | None = None,
     number_geted: int | float | None = None,
     v2ray_volume: int | None = None,
     v2ray_deadline: int | None = None,
@@ -87,6 +89,7 @@ def set_step(
     if v2ray_volume is not None: data['v2ray_volume'] = v2ray_volume
     if v2ray_deadline is not None: data['v2ray_deadline'] = v2ray_deadline
     if v2ray_price is not None: data['v2ray_price'] = v2ray_price
+    if text is not None: data['text'] = text
 
     redis_client.hset(user_id, mapping=data)
 

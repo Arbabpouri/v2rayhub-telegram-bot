@@ -15,6 +15,7 @@ from functions.filters_functions import (
     filter_show_v2ray_plan,
     filter_add_v2ray_plan_get_user_limit,
     filter_set_test_v2ray_inbound,
+    filter_add_v2ray_plan_get_name,
 )
 from functions.step_functions import set_step, delete_step, get_user_step, Parts
 from settings.client import client
@@ -30,6 +31,7 @@ from settings.strings import (
     SELECT,
     UPDATED,
     ERROR,
+    ENTER_NAME,
     SELECT_PLAN,
     plan_added, 
 )
@@ -381,12 +383,39 @@ async def add_v2ray_plan_get_price(event: Message) -> None:
     try:
         
         user_step = get_user_step(event.sender_id)
+        
+        set_step(
+            user_id=event.sender_id, 
+            step=Parts.ADD_V2RAY_PLAN_GET_NAME,
+            v2ray_volume=user_step.v2ray_volume,
+            v2ray_deadline=user_step.v2ray_deadline,
+            number_geted=user_step.number_geted,
+            v2ray_price=float(event.message.message)
+        )
+        await event.reply(ENTER_NAME, buttons=InlineButtons.CANCEL_ADMIN)
+        
+    except:
+        delete_step(user_id=event.sender_id)
+        await event.reply(ERROR, buttons=InlineButtons.V2RAY_PLANS_SETTING)
+        
+    finally:
+        raise StopPropagation
+
+
+# NewMessage handler, add v2ray plan, get name
+@client.on(event=NewMessage(incoming=True, pattern=r".*", func=filter_add_v2ray_plan_get_name))
+async def add_v2ray_plan_get_name(event: Message) -> None:
+    
+    try:
+        
+        user_step = get_user_step(event.sender_id)
 
         plan = V2rayPlansModel(
+            plan_name=str(event.message.message),
             plan_volume=user_step.v2ray_volume,
             plan_deadline=user_step.v2ray_deadline,
             plan_user_limit=user_step.number_geted,
-            plan_price=float(event.message.message),
+            plan_price=user_step.v2ray_price,
         )
         
         with SessionLocal() as session:

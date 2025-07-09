@@ -155,6 +155,7 @@ def plan_added(plan: V2rayPlansModel) -> str:
     return (
         "🆕 **پلن جدید افزوده شد**\n\n"
         f"🔢 شناسه: `{plan.plan_id}`\n"
+        f"🖋 نام: {plan.plan_name}\n"
         f"📦 حجم: **{'∞ نامحدود' if plan.plan_volume == 0 else f'{plan.plan_volume:,} گیگابایت'}**\n"
         f"⏳ مدت: **{plan.plan_deadline} روز**\n"
         f"👥 محدودیت کاربر: **{'♾ بدون محدودیت' if plan.plan_user_limit == 0 else f'{plan.plan_user_limit} کاربر'}**\n"
@@ -186,19 +187,23 @@ def show_plans(plan: V2rayPlansModel) -> str:
     )
      
 def show_v2ray_service(service: V2rayServiceModel, service_status: str) -> str:
+
     return (
         "<b>🌐 اشتراک VIP شما</b>\n\n"
         
         "<b>💡 اطلاعات سرویس</b>\n"
-        f"<b>• 📋 نـام اشـتـراک</b> : <code>{service.service_username}</code>\n"
-        f"<b>• 🔋 حـجـم سـرویــس</b> : {'♾️ نامحدود<' if service.service_volume == 0 else f'<code>{service.service_volume}</code> گیگابایت'}\n"
-        f"<b>• 👥 تعداد کاربر مجاز</b> : {'👤 بدون محدودیت' if service.service_user_limit == 0 else f'<code>{service.service_user_limit}</code> کاربر 🔖'}\n"
-        f"<b>• 🔘 وضعیت سرویس</b> : {'فــعــال ✅' if service_status else 'غیرفــعــال ❌'}\n"
-        f"<b>• 🗓 اع‍ـت‍ـبـار سـرویس</b> : <code>{(service.service_expire_time - service.service_created_time).days}</code> روز ⏳\n\n"
-        
+        f"<b>• 📋 نـام اشـتـراک</b> : <code>{service.service_name}</code>\n"
+        f"<b>• 🔋 حـجـم سـرویــس</b> : {'نامحدود ♾️' if service.service_volume == 0 else f'<code>{service.service_volume}</code> گیگابایت'}\n"
+        f"<b>• 👥 تعداد کاربر مجاز</b> : {'نامحدود ♾️' if service.service_user_limit == 0 else f'<code>{service.service_user_limit}</code> کاربر 🔖'}\n"
+        f"<b>• 🔘 وضعیت سرویس</b> : {'فــعــال ✅' if service_status in ('active', None) else 'غیرفــعــال ❌'}\n"
+        f"<b>• 🗓 اع‍ـت‍ـبـار سـرویس</b> : <code>{(service.service_expire_time - service.service_created_time).days}</code> روز  ⏳\n"
+        f"<b>• 🛡 اطلاعات سرویس:  <a href='{service.service_sub_url}'><i>View</i></a> •</b>\n\n"
         f"<b>🔗 لینک اشتراک VIP ↓</b>\n<blockquote><code>{service.service_sub_url}</code></blockquote>"
-        "\n\n<b>⚙️ برای مدیریت اشتراک، از دکمه های زیر استفاده کنید.</b>"
+        "\n\n<b>⚙ از منوی زیر سرویس خود را مدیریت کنید :</b>"
     )
+
+def service_v2ray_name_edited(new_name: str) -> str:
+    return f"✅ نام سرویس به {new_name} تغییر یافت ."
 
 # endregion 
 
@@ -254,10 +259,17 @@ LOW_BALANCE = "⚠️ موجودی حساب شما کافی نیست!\n▫ لط�
 TEST_DEADLINE_NOT_END = "⏳ سرویس تست قبلی شما هنوز فعال است!\n▫ پس از اتمام دوره مجدداً اقدام نمایید"
 ENTER_INBOUND = f"🌐 لطفاً اینباند را انتخاب نمایید:\n\n" + "\n".join([f"• `{inbound}`" for inbound in INBOUNDS])
 WAIT = "⏳ لطفاً چند لحظه صبر نمایید..."
-SELECT_SERVICE = "📋 لطفاً سرویس مورد نظر خود را انتخاب نمایید:"
+SELECT_SERVICE = "**🗂 لطفا سرویس مورد نظر خود را انتخاب کنید :**"
 SERVICE_NOT_FOUND = "🔍 سرویسی برای نمایش ندارید, میتوانید سرویس تهیه کنید."
 V2RAY_SERVICE_HELP = "متن پیش فرض راهنما"
 SERVICE_DELETED = "**🗑 سرویس شما به موفقیت حذف شد**"
+ENTER_NAME = "**🖊 لطفا نام پلن را وارد کنید**"
+ENTER_SERVICE_NAME = (
+    "🆕 لطفا نام جدید سرویس خود را وارد کنید :\n"
+    "<blockquote>❗️ فقط از حروف انگلیسی و اعداد مجاز است و برای فاصله از علامت آندرلاین (_) استفاده کنید .</blockquote>"
+)
+
+
 # endregion 
 
 # region ⇩ CONFIGURABLE STRINGS ⇩

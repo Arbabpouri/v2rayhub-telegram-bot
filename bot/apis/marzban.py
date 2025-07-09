@@ -15,7 +15,6 @@ class MarzbanResetStrategy:
     YEAR_RESET_STRATEGY = "year"
 
 
-
 class MarzbanClient:
     
     def __init__(self):
