@@ -49,5 +49,6 @@ def default_data() -> None:
         ConfigVariableChangable.ACTIVE_DEACTIVE_SELL_SERVICE = configs.sell_v2ray_service_active
         ConfigVariableChangable.ACTIVE_DEACTIVE_DEPOSIT_CARD = configs.deposit_card_active
         ConfigVariableChangable.ACTIVE_DEACTIVE_TEST_V2RAY = configs.v2ray_test_active
+        ConfigVariableChangable.CARD_INFO = configs.card_info
         
             

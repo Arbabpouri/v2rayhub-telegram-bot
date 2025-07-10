@@ -104,6 +104,7 @@ class InlineButtonsData:
 
 # All Inline Button Text
 class InlineButtonString:
+    SHOW_SERVICE = "⚙️ اطلاعات سرویس"
     RULES = "⚖️ قوانین"
     DEPOSIT_WITH_CARD = "💳 کارت به کارت"
     REFERRAL = "• 👤 دعوت دوستان"
@@ -430,6 +431,13 @@ class InlineButtons:
             ),
         )
 
+    @staticmethod
+    def service_v2ray_created(service: V2rayServiceModel):
+        return (
+            (
+                Button.inline(text=InlineButtonString.SHOW_SERVICE, data=InlineButtonsData.select_v2ray_service(service.id)),
+            ),
+        )
 
     ADMIN_PANEL = (
         (

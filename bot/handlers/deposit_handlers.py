@@ -1,5 +1,6 @@
 # region imports
 
+import shortuuid
 from telethon.events import CallbackQuery, NewMessage, StopPropagation
 from telethon.types import PeerUser, PeerChannel, User
 from telethon.custom import Message 
@@ -12,7 +13,7 @@ from settings.strings import (
     ERROR,
     DEACTIVE,
     NUMBER_FOR_DEPOSIT_CARD,
-    FACTOR_FOR_DEPOSIT_CARD,
+    send_factor_for_deposit_card,
     FACTOR_NOT_FOUND,
     factor_geted,
     send_factor_to_admin,
@@ -56,7 +57,7 @@ async def acc_factor(event: CallbackQuery.Event) -> None:
             await event.edit(send_factor_to_admin(factor=factor))
             
             try:
-                await client.send_message(entity=PeerUser(factor.user_id), message=factor_status_to_user(factor_id=factor_id, is_accept=factor.status))
+                await client.send_message(entity=PeerUser(factor.user_id), message=factor_status_to_user(factor=factor, is_accept=factor.status))
             except: pass
     
     except Exception as e:
@@ -87,7 +88,7 @@ async def reject_factor(event: CallbackQuery.Event) -> None:
             await event.edit(send_factor_to_admin(factor=factor))
             
             try:
-                await client.send_message(entity=PeerUser(factor.user_id), message=factor_status_to_user(factor_id=factor_id, is_accept=factor.status))
+                await client.send_message(entity=PeerUser(factor.user_id), message=factor_status_to_user(factor=factor, is_accept=factor.status))
             except: pass
     
     except Exception as e:
@@ -146,8 +147,11 @@ async def get_number_for_deposit_with_card(event: Message) -> None:
     try:
         
         set_step(event.sender_id, Parts.GET_FACTOR_FOR_DEPOSIT_CARD, number_geted=float(event.message.message))
-        await event.reply(FACTOR_FOR_DEPOSIT_CARD, buttons=TextButtons.CANCEL_USER)
-        
+        await event.reply(send_factor_for_deposit_card(event.message.message), buttons=TextButtons.CANCEL_USER)
+    
+    except Exception as e:
+        print(e)
+    
     finally:
         raise StopPropagation
 
@@ -164,6 +168,7 @@ async def get_factor_for_deposit_with_card(event: Message) -> None:
         with SessionLocal() as session:
             
             factor = DepositModel(
+                factor_id=shortuuid.uuid()[:10],
                 username=sender.username,
                 account_name=sender.first_name,
                 user_id=event.sender_id, 

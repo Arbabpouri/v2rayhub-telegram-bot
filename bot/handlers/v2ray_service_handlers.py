@@ -20,9 +20,12 @@ from settings.strings import (
     LOW_BALANCE,
     SERVICE_DELETED,
     ENTER_SERVICE_NAME,
+    SERVICE_CREATED,
+    CHANGE_V2RAY_SUB_URL_WAIT,
+    V2RAY_SUB_URL_CHANGED,
     service_v2ray_name_edited,
     show_v2ray_service,
-    show_plans, 
+    show_plans,
 )
 from functions.qrcode_functions import make_qrcode
 from functions.step_functions import Parts, set_step, delete_step, get_user_step
@@ -142,8 +145,7 @@ async def acc_buy_v2ray_plan(event: CallbackQuery.Event) -> None:
             
             if user.balance < plan.plan_price:
                 
-                await event.delete()
-                await event.respond(LOW_BALANCE, buttons=InlineButtons.DEPOSIT_PLAN)
+                await event.edit(LOW_BALANCE, buttons=InlineButtons.DEPOSIT_PLAN)
                 return
             
             wait_message = await event.respond(WAIT)
@@ -182,29 +184,11 @@ async def acc_buy_v2ray_plan(event: CallbackQuery.Event) -> None:
             service.qrcode_sub = qrcode.getvalue()
             qrcode.seek(0)
             session.add(service)
-            
-            await event.delete()
-            
-            if service.qrcode_sub:
-                await client.send_file(
-                    entity=event.chat_id,
-                    file=qrcode,
-                    caption=show_v2ray_service(service, create_service.status),
-                    buttons=TextButtons.START_MENU,
-                    parse_mode='html',
-                )
-            else:
-                await client.send_message(
-                    entity=event.chat_id,
-                    message=show_v2ray_service(service, create_service.status),
-                    buttons=TextButtons.START_MENU,
-                    parse_mode='html',
-                )
-            
             user.balance -= service.service_price
-            
             session.commit()
-    
+                        
+            await event.edit(SERVICE_CREATED, buttons=InlineButtons.service_v2ray_created(service=service))
+            
     except Exception as e:
         print(e)
         
@@ -579,9 +563,7 @@ async def change_sub_url_v2ray_service(event: CallbackQuery.Event) -> None:
             return
         
         service_id = int(service_id)
-        
-        await event.edit(WAIT)
-            
+                    
         with SessionLocal() as session:
             
             service = session.query(V2rayServiceModel).filter_by(id=service_id, service_is_deleted=False).first()
@@ -589,6 +571,9 @@ async def change_sub_url_v2ray_service(event: CallbackQuery.Event) -> None:
             if not service:
                 await event.edit(SERVICE_NOT_FOUND, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
                 return
+            
+            await event.answer(V2RAY_SUB_URL_CHANGED, alert=True)
+            await event.edit(CHANGE_V2RAY_SUB_URL_WAIT)
             
             marzban_client = MarzbanClient()
             service_info = await marzban_client.change_sub_url(username=service.service_username)
@@ -605,19 +590,15 @@ async def change_sub_url_v2ray_service(event: CallbackQuery.Event) -> None:
             if file:
                 service.qrcode_sub = file.getvalue()
             
-                await event.delete()
                 file.name = "qrcode.png"
                 file.seek(0)
-                await client.send_file(
-                    event.chat_id,
-                    file,
-                    caption=show_v2ray_service(service, service_info.status if service_info else None),
+                session.commit()
+                
+                await event.edit(
+                    show_v2ray_service(service, service_info.status if service_info else None),
                     buttons=InlineButtons.service_works(service=service),
-                    parse_mode='html',
                 )
                 
-                session.commit()
-            
             else:
                 
                 await event.edit(ERROR, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))

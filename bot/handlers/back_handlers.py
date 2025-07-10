@@ -49,29 +49,6 @@ async def back_to_bot_setting(event: CallbackQuery.Event) -> None:
     finally:
         raise StopPropagation
     
-
-# CallbackQuery handler, back to show services
-@client.on(event=CallbackQuery(data=InlineButtonsData.BACK_TO_SHOW_SERVICES, func=filter_user_move))
-async def back_to_show_services(event: CallbackQuery.Event) -> None:
-    
-    try:
-        
-        await event.delete()
-        
-        with SessionLocal() as session:
-            
-            services = session.query(V2rayServiceModel).filter_by(user_id=event.sender_id, service_is_deleted=False).all()
-            
-            if not services:
-                await event.respond(SERVICE_NOT_FOUND, buttons=TextButtons.START_MENU)
-                raise StopPropagation
-            
-            await event.respond(SELECT_SERVICE, buttons=InlineButtons.show_services(services=services))    
-    
-    finally:
-        raise StopPropagation
- 
-
 # CallbackQuery handler, back to bot settings
 @client.on(event=CallbackQuery(data=InlineButtonsData.BACK_TO_BUY_PLANS, func=filter_admin_move))
 async def back_to_bot_setting(event: CallbackQuery.Event) -> None:
@@ -95,6 +72,27 @@ async def back_to_bot_setting(event: CallbackQuery.Event) -> None:
     finally:
         raise StopPropagation
  
+
+# CallbackQuery handler, back to show services
+@client.on(event=CallbackQuery(data=InlineButtonsData.BACK_TO_SHOW_SERVICES, func=filter_user_move))
+async def back_to_show_services(event: CallbackQuery.Event) -> None:
+    
+    try:
+                
+        with SessionLocal() as session:
+            
+            services = session.query(V2rayServiceModel).filter_by(user_id=event.sender_id, service_is_deleted=False).all()
+            
+            if not services:
+                await event.respond(SERVICE_NOT_FOUND, buttons=TextButtons.START_MENU)
+                raise StopPropagation
+            
+            await event.edit(SELECT_SERVICE, buttons=InlineButtons.show_services(services=services))    
+    
+    finally:
+        raise StopPropagation
+ 
+
 
 # endregion
 

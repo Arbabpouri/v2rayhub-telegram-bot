@@ -22,6 +22,7 @@ from settings.strings import (
     ENTER_URL,
     UPDATED,
     ERROR,
+    ENTER_CARD_INFO,
     StringsVariableChangable
 )
 from settings.client import client
@@ -169,7 +170,7 @@ async def change_card_info_set_step(event: CallbackQuery.Event) -> None:
     try:
     
         set_step(user_id=event.sender_id, step=Parts.CHANGE_CARD_INFO)
-        await event.edit(ENTER_TEXT, buttons=InlineButtons.CANCEL_ADMIN)
+        await event.edit(ENTER_CARD_INFO, buttons=InlineButtons.CANCEL_ADMIN, parse_mode='markdown')
     
     finally:
         raise StopPropagation
