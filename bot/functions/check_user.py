@@ -9,7 +9,7 @@ from typing import Optional
 from models import ChannelModel, UserModel
 from settings.client import client
 from settings.config import CREATOR_USER_ID, ConfigVariableChangable
-from settings.strings import channel_deleted, JOIN_TO_CHANNELS, referral_bonus
+from settings.strings import channel_deleted, JOIN_TO_CHANNELS, referral_geted
 from buttons.url_buttons import UrlButtons
 # endregion
 
@@ -87,7 +87,7 @@ async def check_user(user_id: int, invited_by_user_id: int | None = None) -> boo
                 
                 await client.send_message(
                     PeerUser(invited_by_user_id.user_id), 
-                    referral_bonus(user_id, ConfigVariableChangable.REFERRAL_BONUS, is_active=False), 
+                    referral_geted(user_id), 
                 )
             
             except:

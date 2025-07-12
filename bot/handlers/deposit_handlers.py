@@ -5,7 +5,7 @@ from telethon.events import CallbackQuery, NewMessage, StopPropagation
 from telethon.types import PeerUser, PeerChannel, User
 from telethon.custom import Message 
 from buttons.inline_buttons import InlineButtons, InlineButtonsData
-from buttons.text_buttons import TextButtons, TextButtonsString
+from buttons.text_buttons import TextButtons
 from functions.step_functions import Parts, set_step, delete_step, get_user_step
 from settings.client import client
 from settings.config import REFERRAL_IMAGE_ADDRESS, FACTORS_CHANNEL_ID, ConfigVariableChangable
@@ -65,7 +65,7 @@ async def acc_factor(event: CallbackQuery.Event) -> None:
                         try:
                             await client.send_message(
                                 PeerUser(inviter.user_id), 
-                                referral_bonus(event.sender_id, ConfigVariableChangable.REFERRAL_BONUS, is_active=True), 
+                                referral_bonus(ConfigVariableChangable.REFERRAL_BONUS, inviter.balance), 
                             )
                         
                         except Exception as e:

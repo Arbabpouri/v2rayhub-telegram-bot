@@ -93,27 +93,23 @@ def channel_deleted(channel: ChannelModel) -> str:
         "<b>⚠️ به دلیل حذف ربات از ادمین‌ها، این کانال از سیستم حذف شد</b>"
     )
 
-def referral_bonus(invited_user_id: int, amount: int, is_active: Optional[bool] = False) -> str:
+def referral_geted(invited_user_id: int) -> str:
     
-    text = (
-        f"<b>🎉 هدیه زیرمجموعه جدید!</b>\n\n"
-        f"<b>▫ کاربر دعوت شده:</b> <code>{invited_user_id}</code>\n"
-    )
-    
-    if is_active:
+    return (
+        f"<b>🤵🏻 کاربر <code>{invited_user_id}</code> با لینک دعوت شما به ربات پیوست.</b>\n\n"
         
-        text += (
-            f"<b>▫ مبلغ پاداش:</b> <code>{amount:,} تومان</code>\n\n"
-            "<b>💰 این مبلغ به موجودی شما افزوده شد</b>"
-        )
-        
-        return text
-    
-    text += (
-        "💡 با اولین خرید ایشان مبلغ هدیه برای شما اضافه خواهد شد"
+        "<blockquote>💵 با اولین خرید ایشان مبلغ هدیه به موجودی شما اضافه خواهد شد.</blockquote>"
     )
+
+def referral_bonus(amount: int, balance: int | float) -> str:
     
-    return text 
+    return (
+        f"<b>➕ هدیه زیر مجموعه به موجودی شما اضافه شد.</b>\n\n"
+        
+        f"🗳 مــبـلــغ هــدیــه : {int(amount):,}\n\n"
+        
+        f"💵 موجودی جدید : {int(balance):,}"
+    )
 
 def user_info(user: UserModel) -> str:
     services = "\n".join([f"<code>{service.service_sub_url}</code>" for service in user.v2ray_services])
