@@ -458,5 +458,17 @@ async def filter_change_v2ray_service_name(event) -> bool:
         user_step and
         user_step.step == Parts.CHANGE_V2RAY_SERVICE_NAME
     )
+    
+async def filter_show_factors(event) -> bool:
+    return (
+        await filter_user_move(event) and
+        str(event.data.decode()).startswith(InlineButtonsData.SHOW_FACTORS.decode())
+    )
 
+async def filter_message_to_admin_sleep_time(event) -> bool:
+    return (
+        await filter_user_move(event) and
+        str(event.data.decode()).startswith(InlineButtonsData.I_UNDERSTAND_SUPPORT.decode())
+    )
+    
 # endregion

@@ -20,6 +20,7 @@ from settings.strings import (
     factor_status_to_user,
     referral_reply,
     referral_banner,
+    referral_bonus,
 )
 from functions.filters_functions import (
     filter_user_move,
@@ -49,17 +50,43 @@ async def acc_factor(event: CallbackQuery.Event) -> None:
                 await event.answer(FACTOR_NOT_FOUND, alert=True)
                 return
             
+            if factor.user.invited_by:
+                
+                inviter = session.query(UserModel).filter_by(user_id=factor.user.invited_by).first()
+                
+                if inviter:
+                    
+                    user_active_factors = session.query(DepositModel).filter_by(user_id=factor.user.invited_by, status=True).first()
+                    
+                    if not user_active_factors:                        
+                        
+                        inviter.balance += ConfigVariableChangable.REFERRAL_BONUS
+                        
+                        try:
+                            await client.send_message(
+                                PeerUser(inviter.user_id), 
+                                referral_bonus(event.sender_id, ConfigVariableChangable.REFERRAL_BONUS, is_active=True), 
+                            )
+                        
+                        except Exception as e:
+                            print(e)
+                    
             factor.acc_or_reject_by_user_id = event.sender_id
             factor.status = True
             factor.user.balance += factor.amount
+            
             session.commit()
             
             await event.edit(send_factor_to_admin(factor=factor))
             
             try:
-                await client.send_message(entity=PeerUser(factor.user_id), message=factor_status_to_user(factor=factor, is_accept=factor.status))
+                await client.send_message(
+                    entity=PeerUser(factor.user_id),
+                    message=factor_status_to_user(factor=factor, is_accept=factor.status)
+                )
             except: pass
-    
+            
+            
     except Exception as e:
         print(e)
     

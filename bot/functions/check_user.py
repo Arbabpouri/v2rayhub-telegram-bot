@@ -80,12 +80,19 @@ async def check_user(user_id: int, invited_by_user_id: int | None = None) -> boo
             return False
         
         if is_joined and invited_by_user_id and not user.referral_active:
+            
             user.referral_active = True
-            invited_by_user_id.balance += ConfigVariableChangable.REFERRAL_BONUS
         
             try:
-                await client.send_message(PeerUser(invited_by_user_id.user_id), referral_bonus(user_id, ConfigVariableChangable.REFERRAL_BONUS), parse_mode='html')
-            except: pass
+                
+                await client.send_message(
+                    PeerUser(invited_by_user_id.user_id), 
+                    referral_bonus(user_id, ConfigVariableChangable.REFERRAL_BONUS, is_active=False), 
+                )
+            
+            except:
+                pass
+            
             session.commit()
             
         return True

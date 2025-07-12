@@ -1,12 +1,12 @@
 # region imports
 
-from telethon.events import CallbackQuery, NewMessage, StopPropagation
+from telethon.events import CallbackQuery, StopPropagation
 from buttons.inline_buttons import InlineButtons, InlineButtonsData
-from buttons.text_buttons import TextButtons, TextButtonsString
-from settings.strings import BACKED, SERVICE_NOT_FOUND, SELECT_SERVICE, PLAN_NOT_FOUND, DEACTIVE, SELECT_PLAN
+from buttons.text_buttons import TextButtons
+from settings.strings import BACKED, SERVICE_NOT_FOUND, SELECT_SERVICE, PLAN_NOT_FOUND, DEACTIVE, SELECT_PLAN, my_account_info
 from functions.filters_functions import filter_admin_move, filter_user_move
 from settings.client import client
-from settings.database import SessionLocal, V2rayServiceModel, V2rayPlansModel
+from settings.database import SessionLocal, V2rayServiceModel, V2rayPlansModel, UserModel
 from settings.config import ConfigVariableChangable
 
 # endregion
@@ -92,7 +92,18 @@ async def back_to_show_services(event: CallbackQuery.Event) -> None:
     finally:
         raise StopPropagation
  
-
+# CallbackQuery handler, back to show services
+@client.on(event=CallbackQuery(data=InlineButtonsData.BACK_TO_MY_ACCOUNT, func=filter_user_move))
+async def back_to_my_account(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        with SessionLocal() as session:
+            user = session.query(UserModel).filter_by(user_id=event.sender_id).first()
+            await event.edit(my_account_info(user=user), buttons=InlineButtons.MY_ACCOUNT_PANEL)
+        
+    finally:
+        raise StopPropagation
 
 # endregion
 

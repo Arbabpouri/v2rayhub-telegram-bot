@@ -86,8 +86,8 @@ async def service_check_deadline_cron() -> None:
                         
                         except FloodWaitError as e:
                             await asyncio.sleep(e.seconds)
-                        except:
-                            pass
+                        except Exception as e:
+                            print(e)
 
                 session.commit()
                 await asyncio.sleep(0.05)

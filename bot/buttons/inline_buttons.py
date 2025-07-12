@@ -1,13 +1,15 @@
+import time
 from telethon import Button
-from typing import Iterable
+from typing import Iterable, Optional
 from enum import IntEnum
 from models.channel_model import ChannelModel
 from models.v2ray_models import V2rayPlansModel, V2rayServiceModel
-from settings.config import ConfigVariableChangable
+from settings.config import ConfigVariableChangable, MESSAGE_TO_ADMIN_SLEEP_TIME
 
 # All Inline Button Data
 class InlineButtonsData:
     
+    BACK_TO_MY_ACCOUNT = b"BACK_TO_MY_ACCOUNT"
     DEPOSIT_WITH_CARD = b"DEPOSIT_WITH_CARD"
     REFERRAL = b"REFERRAL"
     BOT_STATS = b"BOT_STATS"
@@ -53,7 +55,6 @@ class InlineButtonsData:
     TEST_V2RAY_SETTING = b"TEST_V2RAY_SETTING"
     CANCEL_ADMIN = b"CANCEL_ADMIN"
     CANCEL_USER = b"CANCEL_USER"
-    MESSAGE_TO_SUPPORT_CONFIRM_RULES = b"MESSAGE_TO_SUPPORT_CONFIRM_RULES"
     V2RAY_PLANS_SETTING = b"V2RAY_PLANS_SETTING"
     V2RAY_PLANS_SHOW_DELETE = b"V2RAY_PLANS_SHOW_DELETE"
     ACTIVE_DEACTIVE_BUTTONS_PANEL = b"ACTIVE_DEACTIVE_BUTTONS_PANEL"
@@ -80,7 +81,11 @@ class InlineButtonsData:
     GET_V2RAY_SERVICE_QRCODE = b"GET_V2RAY_SERVICE_QRCODE_"
     CHANGE_V2RAY_SERVICE_NAME = b"CHANGE_V2RAY_SERVICE_NAME_"
     V2RAY_SERVICE_SETTING_PANEL = b"V2RAY_SERVICE_SETTING_PANEL_"
+    SHOW_FACTORS = b"SHOW_FACTORS_"
+    I_UNDERSTAND_SUPPORT = b"I_UNDERSTAND_SUPPORT"
     
+    i_understand_support = lambda timestamp: f"{InlineButtonsData.I_UNDERSTAND_SUPPORT.decode()}{timestamp}".encode()
+    show_factors = lambda number: f"{InlineButtonsData.SHOW_FACTORS.decode()}{number}".encode()
     v2ray_service_setting_panel = lambda service_id: f"{InlineButtonsData.V2RAY_SERVICE_SETTING_PANEL.decode()}{service_id}".encode()
     change_v2ray_service_name = lambda service_id: f"{InlineButtonsData.CHANGE_V2RAY_SERVICE_NAME.decode()}{service_id}".encode()
     help_manage_v2ray_service = lambda service_id: f"{InlineButtonsData.HELP_MANAGE_V2RAY_SERVICE.decode()}{service_id}".encode()
@@ -145,7 +150,7 @@ class InlineButtonString:
     TEST_V2RAY_SETTING = "📌 | تنظیمات کانفیگ تست"
     V2RAY_MANAGMENT = "⚡|مدیریت V2Ray|⚡"
     JOINED_IN_CHANNEL = "تایید عضویت ✅"
-    I_UNDERSTAND = "⁉ متوجه شدم"
+    I_UNDERSTAND = "✅ متوجه شدم  ـ  پیام به پشتیبانی"
     BACK = "🏠 بازگشت"
     ACC = "✅ تایید"
     REJECT = "❌ رد"
@@ -163,6 +168,10 @@ class InlineButtonString:
     CHANGE_V2RAY_SERVICE_NAME = "📝 تغییر نام"
     ACTIVE_DEACTIVE_BUTTONS_PANEL = "📌 | فعال/غیرفعال کردن بخش ها"
     V2RAY_SERVICE_SETTING_PANEL = "• ⚙️ تنظیمات سرویس"
+    NEXT_PAGE = "➡️ صفحه بعد"
+    BACK_PAGE = "صفحه قبل ⬅️"
+    REFERRAL = "• 👤 دعوت دوستان"
+    SHOW_FACTORS = "📁 تاریخچه پرداخت ها"
     ACTIVE_DEACTIVE_TEST_V2RAY = lambda is_active:  f"🦠 تست v2ray {'✅' if is_active else '❌'}"
     ACTIVE_DEACTIVE_SELL_SERVICE = lambda is_active:  f"🛍 فروش سرویس {'✅' if is_active else '❌'}"
     ACTIVE_DEACTIVE_DEPOSIT_CARD = lambda is_active:  f"💳 شارژ حساب با کارت {'✅' if is_active else '❌'}"
@@ -186,6 +195,7 @@ class BackToEnum(IntEnum):
     V2RAY_PLANS_SETTING = 4
     BUY_PLANS = 5
     SHOW_SERVICES = 6
+    MY_ACCOUNT = 7
     
 
 # All Inline Button
@@ -253,6 +263,10 @@ class InlineButtons:
             case BackToEnum.SHOW_SERVICES:
                 text = InlineButtonString.BACK
                 data = InlineButtonsData.BACK_TO_SHOW_SERVICES
+            
+            case BackToEnum.MY_ACCOUNT:
+                text = InlineButtonString.BACK
+                data = InlineButtonsData.BACK_TO_MY_ACCOUNT
             
             case _:
                 text = InlineButtonString.BACK
@@ -439,6 +453,41 @@ class InlineButtons:
             ),
         )
 
+    @staticmethod
+    def show_factors_buttons(number: int, end: Optional[bool] = False):
+        
+        buttons = []
+        back_next_buttons = []
+        
+        if number > 1:
+            back_next_buttons.append(
+                Button.inline(text=InlineButtonString.BACK_PAGE, data=InlineButtonsData.show_factors(number - 1))
+            )
+        
+        if not end:
+            back_next_buttons.append(
+                Button.inline(text=InlineButtonString.NEXT_PAGE, data=InlineButtonsData.show_factors(number + 1)),    
+            )
+        
+        if back_next_buttons:
+            buttons.append(back_next_buttons)
+            
+        buttons.append([InlineButtons.back_to(BackToEnum.MY_ACCOUNT)])
+                
+        return buttons
+        
+    @staticmethod
+    def message_to_support_acc_rules():
+        return (
+            (
+                Button.inline(
+                    text=InlineButtonString.I_UNDERSTAND, 
+                    data=InlineButtonsData.i_understand_support(int(time.time()) + MESSAGE_TO_ADMIN_SLEEP_TIME)
+                ),
+            ),
+        )
+
+
     ADMIN_PANEL = (
         (
             Button.inline(text=InlineButtonString.BOT_STATS, data=InlineButtonsData.BOT_STATS),
@@ -601,10 +650,6 @@ class InlineButtons:
         Button.inline(text=InlineButtonString.BACK, data=InlineButtonsData.CANCEL_USER),
     )
 
-    MESSAGE_TO_SUPPORT = (
-        Button.inline(text=InlineButtonString.I_UNDERSTAND, data=InlineButtonsData.MESSAGE_TO_SUPPORT_CONFIRM_RULES),
-    )
-
     RULES = (
         (
             Button.inline(text=InlineButtonString.RULES, data=InlineButtonsData.RULES),
@@ -620,3 +665,11 @@ class InlineButtons:
         ),
     )
 
+    MY_ACCOUNT_PANEL = (
+        (
+            Button.inline(text=InlineButtonString.REFERRAL, data=InlineButtonsData.REFERRAL),
+        ),
+        (
+            Button.inline(text=InlineButtonString.SHOW_FACTORS, data=InlineButtonsData.show_factors(1)),
+        ),
+    )

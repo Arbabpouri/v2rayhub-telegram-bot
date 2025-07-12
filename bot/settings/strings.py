@@ -1,10 +1,11 @@
-from typing import Iterable
+from typing import Iterable, Optional
 from jdatetime import datetime as jdatetime
+from datetime import datetime
 from models.channel_model import ChannelModel
 from models.deposit_model import DepositModel
 from models.user_model import UserModel
 from models.v2ray_models import V2rayPlansModel, V2rayServiceModel
-from settings.config import BOT_USERNAME, ConfigVariableChangable, INBOUNDS
+from settings.config import BOT_USERNAME, QUESTION_URL, INBOUNDS, ConfigVariableChangable
 
 
 # region ⇩ STRING GENERATION FUNCTIONS ⇩
@@ -51,7 +52,7 @@ def my_account_info(user: UserModel) -> str:
     return (
         "<b>📄 حساب کاربری شما</b>\n\n"
         f"<b>• 🔎 آیــدی عــــددی :</b> <code>{user.user_id}</code>\n"
-        f"<b>• 💳 مــــــوجــــودی :</b> <code>{user.balance:,}</code> تومان\n"
+        f"<b>• 💳 مــــــوجــــودی :</b> <code>{int(user.balance):,}</code> تومان\n"
         f"<b>• 📦 سـرویــس هـــا :</b> {len(user.v2ray_services)} سرویس فعال\n"
         f"<b>• 📅 تاریخ عضویت :</b> {jdatetime.fromgregorian(datetime=user.join_time).date().strftime('%Y/%m/%d')}"
     )
@@ -92,13 +93,27 @@ def channel_deleted(channel: ChannelModel) -> str:
         "<b>⚠️ به دلیل حذف ربات از ادمین‌ها، این کانال از سیستم حذف شد</b>"
     )
 
-def referral_bonus(invited_user_id: int, amount: int) -> str:
-    return (
+def referral_bonus(invited_user_id: int, amount: int, is_active: Optional[bool] = False) -> str:
+    
+    text = (
         f"<b>🎉 هدیه زیرمجموعه جدید!</b>\n\n"
         f"<b>▫ کاربر دعوت شده:</b> <code>{invited_user_id}</code>\n"
-        f"<b>▫ مبلغ پاداش:</b> <code>{amount:,} تومان</code>\n\n"
-        "<b>💰 این مبلغ به موجودی شما افزوده شد</b>"
     )
+    
+    if is_active:
+        
+        text += (
+            f"<b>▫ مبلغ پاداش:</b> <code>{amount:,} تومان</code>\n\n"
+            "<b>💰 این مبلغ به موجودی شما افزوده شد</b>"
+        )
+        
+        return text
+    
+    text += (
+        "💡 با اولین خرید ایشان مبلغ هدیه برای شما اضافه خواهد شد"
+    )
+    
+    return text 
 
 def user_info(user: UserModel) -> str:
     services = "\n".join([f"<code>{service.service_sub_url}</code>" for service in user.v2ray_services])
@@ -135,7 +150,7 @@ def send_factor_to_admin(factor: DepositModel) -> str:
     
     return (
         "<b>🧾 فاکتور پرداخت</b>\n\n"
-        f"<b>👤 کاربر:</b> <a href='tg://user?id={factor.user_id}>'{factor.account_name}</a>\n"
+        f"<b>👤 کاربر:</b> <a href='tg://user?id={factor.user_id}'>{factor.account_name}</a>\n"
         f"<b>📛 نام کاربری:</b> @{factor.username}\n"
         f"<b>💳 مبلغ:</b> <code>{factor.amount:,} تومان</code>\n"
         f"<b>📅 زمان:</b> {factor.datetime}\n\n"
@@ -169,15 +184,29 @@ def expired_deadline_notif_after(service_id: str, after_day: int) -> str:
     return f"<b>⚠️ توجه!</b>\n<b>سرویس</b> <code>{service_id}</code> <b>{after_day} روز پیش منقضی شده است</b>\n<b>🔻 جهت تمدید فوری اقدام کنید</b>"
 
 def expired_deadline_notif_before(service_id: str, before_day: int) -> str:
-    return f"<b>⏳ هشدار انقضا!</b>\n<b>سرویس</b> <code>{service_id}</code> <b>تا {before_day} روز دیگر منقضی میشود</b>\n<b>🔄 لطفاً نسبت به تمدید اقدام نمایید</b>"
+    return (
+        "<b>⏳ هشدار انقضا!</b>\n"
+        f"<b>سرویس</b> <code>{service_id}</code> <b>تا {before_day} روز دیگر منقضی میشود</b>\n"
+        "<b>🔄 لطفاً نسبت به تمدید اقدام نمایید</b>"
+    )
 
-def expired_deadline_notif(service_id: str) -> str:
+def expired_deadline_notif(service_id: str, *args) -> str:
     return f"<b>🚫 حذف سرویس!</b>\n<b>سرویس</b> <code>{service_id}</code> <b>به دلیل عدم تمدید از سیستم حذف شد</b>"
 
 def used_x_percent_volume(service_username: str, percent: int) -> str:
     if percent < 100:
-        return f"<b>⚠️ هشدار مصرف حجم!</b>\n<b>سرویس</b> <code>{service_username}</code>\n<b>▫ مصرف شده:</b> <code>{percent}%</code>\n<b>🔄 جهت تمدید اقدام کنید</b>"
-    return f"<b>🚫 اتمام حجم!</b>\n<b>سرویس</b> <code>{service_username}</code>\n<b>▫ حجم کاملاً مصرف شد!</b>\n<b>🔻 فوراً تمدید کنید</b>"
+        return (
+            "<b>⚠️ هشدار مصرف حجم!</b>\n"
+            f"<b>سرویس</b> <code>{service_username}</code>\n"
+            f"<b>▫ مصرف شده:</b> <code>{percent}%</code>\n"
+            "<b>🔄 جهت تمدید اقدام کنید</b>"
+        )
+    return (
+        "<b>🚫 اتمام حجم!</b>\n"
+        f"<b>سرویس</b> <code>{service_username}</code>\n"
+        "<b>▫ حجم کاملاً مصرف شد!</b>\n"
+        "<b>🔻 فوراً تمدید کنید</b>"
+    )
 
 def show_plans(plan: V2rayPlansModel) -> str:
      return (
@@ -200,7 +229,7 @@ def show_v2ray_service(service: V2rayServiceModel, service_status: str) -> str:
         f"<b>• 🔋 حـجـم سـرویــس</b> : {'نامحدود ♾️' if service.service_volume == 0 else f'<code>{service.service_volume}</code> گیگابایت'}\n"
         f"<b>• 👥 تعداد کاربر مجاز</b> : {'نامحدود ♾️' if service.service_user_limit == 0 else f'<code>{service.service_user_limit}</code> کاربر 🔖'}\n"
         f"<b>• 🔘 وضعیت سرویس</b> : {'فــعــال ✅' if service_status in ('active', None) else 'غیرفــعــال ❌'}\n"
-        f"<b>• 🗓 اع‍ـت‍ـبـار سـرویس</b> : <code>{(service.service_expire_time - service.service_created_time).days}</code> روز  ⏳\n"
+        f"<b>• 🗓 اع‍ـت‍ـبـار سـرویس</b> : <code>{(service.service_expire_time - datetime.now()).days}</code> روز  ⏳\n"
         f"<b>• 🛡 اطلاعات سرویس:  <a href='{service.service_sub_url}'><i>View</i></a> •</b>\n\n"
         f"<b>🔗 لینک اشتراک VIP ↓</b>\n<blockquote><code>{service.service_sub_url}</code></blockquote>"
         "\n\n<b>⚙ از منوی زیر سرویس خود را مدیریت کنید :</b>"
@@ -219,6 +248,14 @@ def send_factor_for_deposit_card(amount: int | float) -> str:
         "<b>2. 🧾 رسید واریزی را زیر همین پیغام ارسال کنید :</b>"
     )
 
+def show_factors(factors: list[DepositModel], start_number: Optional[int] = 0) -> str:
+    
+    text = "🗃 تاریخچه پرداخت ها\n\n"
+    factors_text = [f"{i}.🔖 {(factor.amount):,} تومان  -  {jdatetime.fromgregorian(datetime=factor.datetime).strftime('%H:%M  |  %Y/%m/%d')}" for i, factor in enumerate(factors, start_number)]
+    factors_text = "\n".join(factors_text)
+
+    return text + factors_text
+    
 # endregion 
 
 # region ⇩ STATIC STRING VARIABLES ⇩
@@ -293,7 +330,8 @@ SERVICE_CREATED = (
 )
 CHANGE_V2RAY_SUB_URL_WAIT = "<b>🔄 در حال تغییر لینک ...</b>"
 V2RAY_SUB_URL_CHANGED = "✅ لینک اشتراک شما با موفقیت تغییر کرد و لینک قبلی منقضی شد. برای استفاده لطفا لینک جدید را کپی کرده و وارد برنامه کنید."
-
+FACTOR_NOT_FOUND = "🔍 فاکتوری یافت نشد"
+PLEASE_SHOW_QUESTIONS = "💡 هنوز سوالات متداول رو مطالعه نکردی ، اول اونارو بخون اگه مشکلت و راه حلش تو اونا نبود به پشتیبانی پیام بده ♥️"
 # endregion 
 
 # region ⇩ CONFIGURABLE STRINGS ⇩
@@ -316,11 +354,12 @@ class StringsVariableChangable:
         "<b>⚠️ جهت مشاهده راهنمای کامل به کانال ما مراجعه نمایید</b>"
     )
     MESSAGE_TO_SUPPORT_TEXT = (
-        "<b>📩 ارتباط با پشتیبانی</b>\n\n"
-        "<b>▫️ پیام خود را در قالب زیر ارسال نمایید:</b>\n"
-        "<b>• موضوع: [عنوان درخواست]</b>\n"
-        "<b>• شرح مشکل: [توضیح کامل]</b>\n\n"
-        "<b>🕒 زمان پاسخگویی: حداکثر 24 ساعت</b>"
+        "<b>🎧 بخش پشتیبانی</b>\n\n"
+
+        "<blockquote>❗️ لطفا قبل از ارتباط با پشتیبانی از لینک زیر سوالات متداول و مطالعه کنید و اگر جوابتون توی سوالات نبود به پشتیبانی پیام بدید</blockquote>\n"
+        f"<a href='{QUESTION_URL}'><b>📝« سوالات متداول »</b></a>\n\n"
+
+        "❎ لطفا مشکل خود را واضح و با ارائه جزییات ارسال بفرمایید."
     )
 
 # endregion 

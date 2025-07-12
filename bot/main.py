@@ -5,7 +5,6 @@ from settings.database import default_data
 from apis.marzban import MarzbanClient
 from cronjobs import *
 from handlers import *
-import aiocron
 
 
 def check_db() -> bool:

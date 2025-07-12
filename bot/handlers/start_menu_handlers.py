@@ -1,5 +1,6 @@
 # region imports
 
+import time
 import shortuuid
 from telethon.events import CallbackQuery, NewMessage, StopPropagation
 from telethon.custom import Message
@@ -9,7 +10,7 @@ from buttons.text_buttons import TextButtons, TextButtonsString
 from buttons.url_buttons import UrlButtons
 from apis.marzban import MarzbanClient
 from functions.qrcode_functions import make_qrcode
-from functions.filters_functions import filter_user_move
+from functions.filters_functions import filter_user_move, filter_show_factors, filter_message_to_admin_sleep_time
 from functions.step_functions import set_step, delete_step, Parts
 from settings.strings import (
     CONTACT_US,
@@ -21,32 +22,23 @@ from settings.strings import (
     ERROR,
     WAIT,
     SELECT_SERVICE,
+    FACTOR_NOT_FOUND,
     SERVICE_NOT_FOUND,
+    PLEASE_SHOW_QUESTIONS,
     my_account_info,
     show_v2ray_service,
+    show_factors,
     StringsVariableChangable,
 )
-from settings.config import ConfigVariableChangable
+from settings.config import ConfigVariableChangable, SHOW_FACTORS_LIMIT
 from settings.client import client
-from settings.database import SessionLocal, UserModel, V2rayPlansModel, V2rayServiceModel
+from settings.database import SessionLocal, UserModel, V2rayPlansModel, V2rayServiceModel, DepositModel
 
 # endregion
 
 
 # region CallBackQuery Handlers
-
-# CallBackQuery Handler, send support username
-@client.on(event=CallbackQuery(data=InlineButtonsData.MESSAGE_TO_SUPPORT_CONFIRM_RULES, func=filter_user_move))
-async def send_support_username(event: CallbackQuery.Event) -> None:
     
-    try:
-        
-        await event.edit(CONTACT_US, buttons=UrlButtons.CONTACT_US)
-    
-    finally:
-        raise StopPropagation
-
-
 # CallBackQuery Handler, send rules
 @client.on(event=CallbackQuery(data=InlineButtonsData.RULES, func=filter_user_move))
 async def send_rules(event: CallbackQuery.Event) -> None:
@@ -54,6 +46,59 @@ async def send_rules(event: CallbackQuery.Event) -> None:
     try:
         
         await event.edit(StringsVariableChangable.RULES)
+    
+    finally:
+        raise StopPropagation
+
+
+# CallBackQuery Handler, send support username
+@client.on(event=CallbackQuery(func=filter_message_to_admin_sleep_time))
+async def send_support_username(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        timestamp = int(str(event.data.decode()).replace(InlineButtonsData.I_UNDERSTAND_SUPPORT.decode(), ''))
+        
+        if time.time() - timestamp < 0:
+            await event.answer(PLEASE_SHOW_QUESTIONS, alert=True)
+            return
+        
+        await event.edit(CONTACT_US, buttons=UrlButtons.CONTACT_US)
+    
+    except Exception as e:
+        print(e)
+    
+    finally:
+        raise StopPropagation
+
+
+# CallBackQuery Handler, send rules
+@client.on(event=CallbackQuery(func=filter_show_factors))
+async def show_factors_next_back(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        number = int(str(event.data.decode()).replace(InlineButtonsData.SHOW_FACTORS.decode(), ''))
+        
+        with SessionLocal() as session:
+            
+            start = (number - 1) * SHOW_FACTORS_LIMIT
+            end = start + SHOW_FACTORS_LIMIT
+            
+            factors = session.query(DepositModel).filter_by(user_id=event.sender_id).slice(start, end).all()
+            factors_num = session.query(DepositModel).filter_by(user_id=event.sender_id).count()
+            
+            if not factors:
+                await event.answer(FACTOR_NOT_FOUND, alert=True)
+                return
+                        
+            await event.edit(
+                show_factors(factors=factors, start_number=number),
+                buttons=InlineButtons.show_factors_buttons(number=number, end=True if factors_num <= end else False)
+            )
+    
+    except Exception as e:
+        print(e)
     
     finally:
         raise StopPropagation
@@ -219,7 +264,7 @@ async def my_account(event: Message) -> None:
         
         with SessionLocal() as session:
             user = session.query(UserModel).filter_by(user_id=event.sender_id).first()
-            await event.reply(my_account_info(user=user))
+            await event.reply(my_account_info(user=user), buttons=InlineButtons.MY_ACCOUNT_PANEL)
         
     finally:
         raise StopPropagation
@@ -244,7 +289,11 @@ async def help(event: Message) -> None:
 async def contact_us(event: Message) -> None:
     
     try:
-        await event.reply(StringsVariableChangable.MESSAGE_TO_SUPPORT_TEXT, buttons=InlineButtons.MESSAGE_TO_SUPPORT)
+        await event.reply(
+            StringsVariableChangable.MESSAGE_TO_SUPPORT_TEXT,
+            buttons=InlineButtons.message_to_support_acc_rules(),
+            link_preview=False
+        )
     
     finally:
         raise StopPropagation
