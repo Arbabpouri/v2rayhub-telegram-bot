@@ -9,6 +9,7 @@ from settings.config import ConfigVariableChangable, MESSAGE_TO_ADMIN_SLEEP_TIME
 # All Inline Button Data
 class InlineButtonsData:
     
+    DEPOSIT_PANEL = b"DEPOSIT_PANEL"
     BACK_TO_MY_ACCOUNT = b"BACK_TO_MY_ACCOUNT"
     DEPOSIT_WITH_CARD = b"DEPOSIT_WITH_CARD"
     REFERRAL = b"REFERRAL"

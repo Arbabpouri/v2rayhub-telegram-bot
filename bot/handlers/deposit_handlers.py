@@ -13,12 +13,11 @@ from settings.strings import (
     ERROR,
     DEACTIVE,
     NUMBER_FOR_DEPOSIT_CARD,
-    send_factor_for_deposit_card,
     FACTOR_NOT_FOUND,
+    send_factor_for_deposit_card,
     factor_geted,
     send_factor_to_admin,
     factor_status_to_user,
-    referral_reply,
     referral_banner,
     referral_bonus,
 )
@@ -61,6 +60,7 @@ async def acc_factor(event: CallbackQuery.Event) -> None:
                     if not user_active_factors:                        
                         
                         inviter.balance += ConfigVariableChangable.REFERRAL_BONUS
+                        inviter.referral_income += ConfigVariableChangable.REFERRAL_BONUS
                         
                         try:
                             await client.send_message(
@@ -134,8 +134,12 @@ async def referral(event: CallbackQuery.Event) -> None:
         
         with SessionLocal() as session:
             user = session.query(UserModel).filter_by(user_id=event.sender_id).first()
-            message = await client.send_file(entity=event.chat_id, file=REFERRAL_IMAGE_ADDRESS, caption=referral_banner(event.sender_id))
-            await client.send_message(entity=event.chat_id, message=referral_reply(user), reply_to=message)
+            await client.send_file(
+                entity=event.chat_id, 
+                file=REFERRAL_IMAGE_ADDRESS, 
+                caption=referral_banner(user),
+                buttons=InlineButtons.back_to(InlineButtonsData.DEPOSIT_PANEL),
+            )
     
     except Exception as e:
         print(e)

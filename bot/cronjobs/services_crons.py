@@ -122,16 +122,16 @@ async def service_check_volume_cron() -> None:
                     if not get_user:
                         continue
                     
-                    serviec_volume = service.service_volume * 1024 # GB -> Mb
+                    service_volume = service.service_volume * 1024 # GB -> Mb
                     used_trafic =  get_user.used_traffic / 1024 / 1024 # byte -> Mb
-                    used_data =  serviec_volume - used_trafic # Mb
-                    
-                    if used_data <= 50 and not service.end_volume_notification: # end
+                    used_data =  service_volume - used_trafic # Mb
+
+                    if (used_data <= 50 or get_user.status == 'disabled') and not service.end_volume_notification: # end
                         
                         await client.send_message(entity=PeerUser(service.user_id), message=used_x_percent_volume(service.service_username, 100))
                         service.end_volume_notification = True
                     
-                    elif used_trafic * 78 / 100 <= used_data <= used_trafic * 85 / 100:  # if used_data between 78 % - 85 % used -> True
+                    elif (used_trafic * 78 / 100 <= used_data <= used_trafic * 85 / 100) and not service.used_80_percent_volume_notification:  # if used_data between 78 % - 85 % used -> True
                         
                         await client.send_message(entity=PeerUser(service.user_id), message=used_x_percent_volume(service.service_username, 80))
                         service.used_80_percent_volume_notification = True

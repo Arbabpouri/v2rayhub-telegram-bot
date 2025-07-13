@@ -23,7 +23,7 @@ async def bot_status(event: CallbackQuery.Event) -> None:
         with SessionLocal() as session:
             
             from sqlalchemy.orm import aliased
-            Referral = aliased(UserModel)  # نام مستعار برای join با جدول users دوم (زیرمجموعه‌ها)
+            Referral = aliased(UserModel)
 
             best_users = (
                 session.query(UserModel)

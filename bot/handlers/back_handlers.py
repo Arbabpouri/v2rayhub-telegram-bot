@@ -3,7 +3,16 @@
 from telethon.events import CallbackQuery, StopPropagation
 from buttons.inline_buttons import InlineButtons, InlineButtonsData
 from buttons.text_buttons import TextButtons
-from settings.strings import BACKED, SERVICE_NOT_FOUND, SELECT_SERVICE, PLAN_NOT_FOUND, DEACTIVE, SELECT_PLAN, my_account_info
+from settings.strings import (
+    BACKED, 
+    SERVICE_NOT_FOUND, 
+    SELECT_SERVICE, 
+    PLAN_NOT_FOUND, 
+    DEACTIVE, 
+    SELECT_PLAN,
+    SELECT,
+    my_account_info
+)
 from functions.filters_functions import filter_admin_move, filter_user_move
 from settings.client import client
 from settings.database import SessionLocal, V2rayServiceModel, V2rayPlansModel, UserModel
@@ -48,7 +57,8 @@ async def back_to_bot_setting(event: CallbackQuery.Event) -> None:
     
     finally:
         raise StopPropagation
-    
+
+
 # CallbackQuery handler, back to bot settings
 @client.on(event=CallbackQuery(data=InlineButtonsData.BACK_TO_BUY_PLANS, func=filter_admin_move))
 async def back_to_bot_setting(event: CallbackQuery.Event) -> None:
@@ -91,8 +101,9 @@ async def back_to_show_services(event: CallbackQuery.Event) -> None:
     
     finally:
         raise StopPropagation
- 
-# CallbackQuery handler, back to show services
+
+
+# CallbackQuery handler, back to show account info
 @client.on(event=CallbackQuery(data=InlineButtonsData.BACK_TO_MY_ACCOUNT, func=filter_user_move))
 async def back_to_my_account(event: CallbackQuery.Event) -> None:
     
@@ -104,6 +115,20 @@ async def back_to_my_account(event: CallbackQuery.Event) -> None:
         
     finally:
         raise StopPropagation
+
+
+# CallbackQuery handler, back to deposit panel
+@client.on(event=CallbackQuery(data=InlineButtonsData.BACK_TO_MY_ACCOUNT, func=filter_user_move))
+async def back_to_my_account(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        await event.delete()
+        await event.respond(SELECT, buttons=InlineButtons.DEPOSIT_PLAN)
+        
+    finally:
+        raise StopPropagation
+
 
 # endregion
 

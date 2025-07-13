@@ -7,7 +7,7 @@ from settings.database import ChannelModel
 
 class UrlButtonString:
     CONTACT_US = "✍🏻| پیام به ادمین |✍🏻"
-    SUPPORT_CHANNEL = "💢| کانال پشتیبانی |💢"
+    SUPPORT_CHANNEL = "💠 کانال اطلاع رسانی"
 
 
 class UrlButtons:
@@ -20,7 +20,7 @@ class UrlButtons:
     )
 
     @staticmethod
-    async def support_channel(support_channel_url: str):
+    def support_channel(support_channel_url: str):
                 
         return (
             (

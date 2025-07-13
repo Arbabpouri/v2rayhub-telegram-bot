@@ -57,23 +57,6 @@ def my_account_info(user: UserModel) -> str:
         f"<b>• 📅 تاریخ عضویت :</b> {jdatetime.fromgregorian(datetime=user.join_time).date().strftime('%Y/%m/%d')}"
     )
 
-def referral_banner(user_id: int) -> str:
-    return (
-        "<b>🚀 سیستم زیرمجموعه‌گیری</b>\n\n"
-        "<b>🎁 با دعوت از دوستانتان هدیه نقدی دریافت کنید!</b>\n\n"
-        f"<b>▫ مبلغ هدیه برای شما:</b> <code>{ConfigVariableChangable.REFERRAL_BONUS:,} تومان</code>\n"
-        f"<b>▫ هدیه کاربر جدید:</b> <code>{ConfigVariableChangable.ENTRY_PRIZE:,} تومان</code>\n\n"
-        f"<b>🔗 لینک دعوت شما:</b>\n<code>https://t.me/{BOT_USERNAME}/?start={user_id}</code>"
-    )
-
-def referral_reply(user: UserModel) -> str:
-    return (
-        "<b>📣 راهنمای زیرمجموعه‌گیری</b>\n\n"
-        f"<b>✅ به ازای هر دعوت موفق:</b> <code>{ConfigVariableChangable.REFERRAL_BONUS:,} تومان</code>\n\n"
-        f"<b>📈 تعداد زیرمجموعه‌های شما:</b> <code>{len(user.user_referrals)} نفر</code>\n\n"
-        "<b>⚠️ لینک خود را فقط در کانال‌های معتبر به اشتراک بگذارید</b>"
-    )
-
 def show_admins(admins: Iterable[UserModel]) -> str:
     admins_list = "\n".join(
         f"<b>👮‍♂️ {idx+1}</b> ➤ <code>{admin.user_id}</code>" 
@@ -91,6 +74,25 @@ def channel_deleted(channel: ChannelModel) -> str:
         f"<b>▫ نام:</b> {channel.channel_name}\n"
         f"<b>▫ لینک:</b> {channel.channel_url}\n\n"
         "<b>⚠️ به دلیل حذف ربات از ادمین‌ها، این کانال از سیستم حذف شد</b>"
+    )
+
+def referral_banner(user: UserModel) -> str:
+
+    return (
+        "<b>💵 افزایش موجودی با دعوت دوستان</b>\n\n"
+
+        "<b>🔖 راهنما :</b>\n\n"
+
+        f"• 1. لینک دعوت را به دوستان خود بفرستید ، در صورتی که دوستانتان با لینک دعوت شما ربات را استارت بزنند موجودی {ConfigVariableChangable.ENTRY_PRIZE:,} تومان به آنها تعلق خواهد گرفت.\n\n"
+
+        f"• 2. در صورت خرید موفق از سوی دوستانتان {ConfigVariableChangable.REFERRAL_BONUS:,} تومان به موجودی شما اضافه خواهد شد.\n\n"
+
+        f"<blockquote>📝 خلاصه : هر دعوت ← {ConfigVariableChangable.ENTRY_PRIZE:,} تومان هدیه به دوست شما ← {ConfigVariableChangable.REFERRAL_BONUS:,} تومان به حساب شما در صورت خرید موفق توسط دوست شما</blockquote>\n"
+        "<b>🔗 لینک دعوت شما</b>\n"
+        f"<code>https://t.me/BaseTelegramBot/?start={user.user_id}</code>\n\n"
+
+        f"<b>🤵🏻 تعداد دعوت های شما</b> : <code>{len(user.user_referrals)}</code>\n"
+        f"<b>💵 موجودی بدست آمده</b> : <code>{user.referral_income:,}</code> تومان"
     )
 
 def referral_geted(invited_user_id: int) -> str:
@@ -177,31 +179,39 @@ def plan_added(plan: V2rayPlansModel) -> str:
     )
 
 def expired_deadline_notif_after(service_id: str, after_day: int) -> str:
-    return f"<b>⚠️ توجه!</b>\n<b>سرویس</b> <code>{service_id}</code> <b>{after_day} روز پیش منقضی شده است</b>\n<b>🔻 جهت تمدید فوری اقدام کنید</b>"
+    return (
+        f"⚠️ <b>یادآوری مهم: سرویس شما منقضی شده است</b>\n"
+        f"سرویس <code>{service_id}</code>، <b>{after_day} روز پیش</b> منقضی شده است.\n"
+        "<blockquote>📌 <b>لطفاً برای جلوگیری از حذف، در اولین فرصت نسبت به تمدید سرویس اقدام فرمایید.</b></blockquote>"
+    )
 
 def expired_deadline_notif_before(service_id: str, before_day: int) -> str:
     return (
-        "<b>⏳ هشدار انقضا!</b>\n"
-        f"<b>سرویس</b> <code>{service_id}</code> <b>تا {before_day} روز دیگر منقضی میشود</b>\n"
-        "<b>🔄 لطفاً نسبت به تمدید اقدام نمایید</b>"
+        f"⏳ <b>هشدار: سرویس شما به‌زودی منقضی می‌شود</b>\n"
+        f"سرویس <code>{service_id}</code> تنها <b>{before_day} روز دیگر</b> اعتبار دارد.\n"
+        "<blockquote>🔁 <b>برای جلوگیری از قطعی، لطفاً همین حالا سرویس خود را تمدید نمایید.</b></blockquote>"
     )
 
-def expired_deadline_notif(service_id: str, *args) -> str:
-    return f"<b>🚫 حذف سرویس!</b>\n<b>سرویس</b> <code>{service_id}</code> <b>به دلیل عدم تمدید از سیستم حذف شد</b>"
+def expired_deadline_notif(service_id: str) -> str:
+    return (
+        f"🗑️ <b>سرویس حذف شد</b>\n"
+        f"سرویس <code>{service_id}</code> به‌دلیل عدم تمدید، <b>از سیستم حذف شده است.</b>\n"
+        "<blockquote>💡 <b>در صورت نیاز می‌توانید سرویس جدیدی ثبت نمایید.</b></blockquote>"
+    )
 
 def used_x_percent_volume(service_username: str, percent: int) -> str:
     if percent < 100:
         return (
-            "<b>⚠️ هشدار مصرف حجم!</b>\n"
-            f"<b>سرویس</b> <code>{service_username}</code>\n"
-            f"<b>▫ مصرف شده:</b> <code>{percent}%</code>\n"
-            "<b>🔄 جهت تمدید اقدام کنید</b>"
+            f"📊 <b>هشدار مصرف حجم</b>\n"
+            f"سرویس <code>{service_username}</code>\n"
+            f"📈 <b>میزان مصرف:</b> <code>{percent}%</code>\n"
+            "<blockquote>🔄 <b>لطفاً جهت جلوگیری از توقف، سرویس را تمدید فرمایید.</b></blockquote>"
         )
     return (
-        "<b>🚫 اتمام حجم!</b>\n"
-        f"<b>سرویس</b> <code>{service_username}</code>\n"
-        "<b>▫ حجم کاملاً مصرف شد!</b>\n"
-        "<b>🔻 فوراً تمدید کنید</b>"
+        f"🚫 <b>حجم سرویس به پایان رسید</b>\n"
+        f"سرویس <code>{service_username}</code>\n"
+        "📉 <b>تمامی حجم مصرف شده است.</b>\n"
+        "<blockquote>✅ <b>برای ادامه استفاده، لطفاً فوراً سرویس را تمدید کنید.</b></blockquote>"
     )
 
 def show_plans(plan: V2rayPlansModel) -> str:
@@ -258,7 +268,7 @@ def show_factors(factors: list[DepositModel], start_number: Optional[int] = 0) -
 
 ADMIN_PANEL = "<b>🛠️ پنل مدیریتی | دسترسی‌های ادمین</b>"
 CONTACT_US = "<b>📩 پشتیبانی فنی</b>\n\n<b>▫️ جهت پیگیری تراکنش‌ها و مشکلات فنی پیام دهید</b>"
-SELECT = "<b>🔻 لطفاً گزینه مورد نظر را انتخاب نمایید</b>"
+SELECT = "<b>🏷 لطفاً گزینه مورد نظر را انتخاب نمایید</b>"
 BACKED = "<b>↩️ بازگشت به منوی قبلی</b>"
 NEW_UPDATE = "<b>🛠️ این قابلیت در آپدیت‌های آتی اضافه خواهد شد</b>"
 CANCELED = "<b>❌ عملیات با موفقیت لغو شد</b>"

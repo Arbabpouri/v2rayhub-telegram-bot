@@ -32,7 +32,7 @@ class UserBase(BaseModel):
     username: str
     note: Optional[str] = "mmd-v2rayhub-telegram-bot"
     proxies: Proxies
-    data_limit: int
+    data_limit: Optional[int] = None
     expire: int
     data_limit_reset_strategy: str = "no_reset"
     inbounds: Inbounds
