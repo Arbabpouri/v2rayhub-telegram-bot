@@ -118,8 +118,8 @@ async def back_to_my_account(event: CallbackQuery.Event) -> None:
 
 
 # CallbackQuery handler, back to deposit panel
-@client.on(event=CallbackQuery(data=InlineButtonsData.BACK_TO_MY_ACCOUNT, func=filter_user_move))
-async def back_to_my_account(event: CallbackQuery.Event) -> None:
+@client.on(event=CallbackQuery(data=InlineButtonsData.DEPOSIT_PANEL, func=filter_user_move))
+async def back_to_deposit_panel(event: CallbackQuery.Event) -> None:
     
     try:
         
@@ -131,6 +131,3 @@ async def back_to_my_account(event: CallbackQuery.Event) -> None:
 
 
 # endregion
-
-
-# region NewMessage Handlers
