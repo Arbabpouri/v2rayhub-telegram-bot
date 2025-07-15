@@ -192,7 +192,7 @@ def expired_deadline_notif_before(service_id: str, before_day: int) -> str:
         "<blockquote>🔁 <b>برای جلوگیری از قطعی، لطفاً همین حالا سرویس خود را تمدید نمایید.</b></blockquote>"
     )
 
-def expired_deadline_notif(service_id: str) -> str:
+def expired_deadline_notif(service_id: str, *args) -> str:
     return (
         f"🗑️ <b>سرویس حذف شد</b>\n"
         f"سرویس <code>{service_id}</code> به‌دلیل عدم تمدید، <b>از سیستم حذف شده است.</b>\n"
