@@ -179,6 +179,10 @@ def plan_added(plan: V2rayPlansModel) -> str:
     )
 
 def expired_deadline_notif_after(service_id: str, after_day: int) -> str:
+    
+    if after_day < 0: 
+        after_day *= -1
+    
     return (
         f"⚠️ <b>یادآوری مهم: سرویس شما منقضی شده است</b>\n"
         f"سرویس <code>{service_id}</code>، <b>{after_day} روز پیش</b> منقضی شده است.\n"

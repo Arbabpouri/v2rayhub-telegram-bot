@@ -79,13 +79,14 @@ async def service_check_deadline_cron() -> None:
                         try:
                                                     
                             await client.send_message(PeerUser(service.user_id), case["text_func"](service.service_username, case["day_offset"]))
-                            service.expired_notification_number = case["notification_num"] + 1
                     
                             if case["should_delete"] and await MarzbanClient().delete_user(username=service.service_username):
                                 service.service_is_deleted = True
+
+                            service.expired_notification_number = case["notification_num"] + 1
                         
                         except FloodWaitError as e:
-                            await asyncio.sleep(e.seconds)
+                            await asyncio.sleep(e.seconds + 4)
                         except Exception as e:
                             print(e)
 
