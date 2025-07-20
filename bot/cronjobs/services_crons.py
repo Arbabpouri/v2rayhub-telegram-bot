@@ -57,7 +57,7 @@ async def service_check_deadline_cron() -> None:
                         "day_offset": -5,
                         "notification_num": 4,
                         "should_delete": True,
-                        "text_func": expired_deadline_notif_after,
+                        "text_func": expired_deadline_notif,
                     },
                 ]
 
