@@ -171,20 +171,16 @@ async def acc_buy_v2ray_plan(event: CallbackQuery.Event) -> None:
             create_service = await marzban.create_user(
                 username=service.service_username,
                 data_volume=service.service_volume * 1024 * 1024 * 1024, # GB to Byte
-                expire_timestap=int(service.service_expire_time.timestamp()),
+                expire_time=service.service_expire_time,
             )
             
             if not create_service:
                 await event.edit(ERROR, buttons=InlineButtons.back_to(BackToEnum.BUY_PLANS))
                 return
-            
-            
-            qrcode = await make_qrcode(create_service.subscription_url)
+                        
             service.service_sub_url = create_service.subscription_url
-            service.qrcode_sub = qrcode.getvalue()
-            qrcode.seek(0)
-            session.add(service)
             user.balance -= service.service_price
+            session.add(service)
             session.commit()
                         
             await event.edit(SERVICE_CREATED, buttons=InlineButtons.service_v2ray_created(service=service))
@@ -228,7 +224,6 @@ async def select_v2ray_service(event: CallbackQuery.Event) -> None:
             await event.edit(
                 show_v2ray_service(service, service_info.status if service_info else None),
                 buttons=InlineButtons.service_works(service=service),
-                parse_mode='html',
             )
     
     except Exception as e:
@@ -363,7 +358,7 @@ async def acc_plan_extension_service(event: CallbackQuery.Event) -> None:
             modify_service = await marzban_client.modify_user(
                 username=service.service_username,
                 data_volume=service.service_volume * 1024 * 1024 * 1024, # GB to Bytes,
-                expire_timestap=int(service.service_expire_time.timestamp()),
+                expire_time=service.service_expire_time,
             )
             
             if not modify_service:
@@ -372,25 +367,25 @@ async def acc_plan_extension_service(event: CallbackQuery.Event) -> None:
                 return
             
             session.commit()
+
+            qrcode = await make_qrcode(service.service_sub_url)
             
-            if service.qrcode_sub:
-                file = BytesIO(service.qrcode_sub)
-                file.name = 'qrcode.png'
-                file.seek(0)
+            if qrcode:
+                
+                qrcode.seek(0)
                 await event.delete()
                 
                 await client.send_file(
                     event.chat_id,
-                    file=file,
+                    file=qrcode,
                     caption=show_v2ray_service(service, modify_service.status),
                     buttons=InlineButtons.back_to(BackToEnum.SHOW_SERVICES),
-                    parse_mode='html',
                 )
+
             else:
                 await event.edit(
                     show_v2ray_service(service, modify_service.status),
                     buttons=InlineButtons.back_to(BackToEnum.SHOW_SERVICES),
-                    parse_mode='html',
                 )
                 
     except Exception as e:
@@ -423,29 +418,18 @@ async def v2ray_service_qrcode(event: CallbackQuery.Event) -> None:
                 return
             
             marzban_client = MarzbanClient()
-            service_info = await marzban_client.get_user(username=service.service_username)
+            service_info = await marzban_client.get_user(username=service.service_username)            
             
-            file = None
-            
-            if service.qrcode_sub:
-                file = BytesIO(service.qrcode_sub)
-            else:
-                file = await make_qrcode(service.service_sub_url)
-                
-                if file:
-                    service.qrcode_sub = file.getvalue()
-                    session.commit()
+            file = await make_qrcode(service.service_sub_url)
 
             if file:
                 await event.delete()
-                file.name = "qrcode.png"
                 file.seek(0)
                 await client.send_file(
                     event.chat_id,
                     file,
                     caption=show_v2ray_service(service, service_info.status if service_info else None),
                     buttons=InlineButtons.service_works(service=service),
-                    parse_mode='html',
                 )
     
     except Exception as e:
@@ -584,25 +568,13 @@ async def change_sub_url_v2ray_service(event: CallbackQuery.Event) -> None:
                 return
             
             service.service_sub_url = service_info.subscription_url
-            
-            file = await make_qrcode(service.service_sub_url)
+            session.commit()
                 
-            if file:
-                service.qrcode_sub = file.getvalue()
-            
-                file.name = "qrcode.png"
-                file.seek(0)
-                session.commit()
+            await event.edit(
+                show_v2ray_service(service, service_info.status if service_info else None),
+                buttons=InlineButtons.service_works(service=service),
+            )
                 
-                await event.edit(
-                    show_v2ray_service(service, service_info.status if service_info else None),
-                    buttons=InlineButtons.service_works(service=service),
-                )
-                
-            else:
-                
-                await event.edit(ERROR, buttons=InlineButtons.back_to(back_to=BackToEnum.SHOW_SERVICES))
-                return
     
     except Exception as e:
         print(e)

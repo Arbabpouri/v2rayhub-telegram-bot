@@ -62,7 +62,7 @@ class MarzbanClient:
         self,
         username: str, 
         data_volume: int,
-        expire_timestap: int,
+        expire_time: int,
         note: Optional[str] = "mmd-v2rayhub-telegram-bot",
         data_limit_reset_strategy: Optional[str] = MarzbanResetStrategy.NO_RESET_STRATEGY,
         vless_inbounds: List[str] = ["VLESS WS Header NoTLS", "VLESS TCP REALITY", "VLESS TCP Header NoTLS info"],
@@ -79,9 +79,14 @@ class MarzbanClient:
                 username=username,
                 note=note,
                 data_limit=data_volume,
-                expire=expire_timestap,
+                expire=expire_time,
                 data_limit_reset_strategy=data_limit_reset_strategy,
-                proxies=marzban_schemas.Proxies(vmess=marzban_schemas.ProxyAttr(), vless=marzban_schemas.ProxyAttr()),
+                proxy_settings=marzban_schemas.ProxySettings(
+                    vmess=marzban_schemas.VmessSettings(), 
+                    vless=marzban_schemas.VlessSettings(),
+                    trojan=marzban_schemas.TrojanSettings(), 
+                    shadowsocks=marzban_schemas.ShadowsocksSettings(),
+                ),
                 inbounds=marzban_schemas.Inbounds(vless=vless_inbounds, vmess=vmess_inbounds)
             )
                     
@@ -99,16 +104,17 @@ class MarzbanClient:
                     return self.create_user(
                         username=username,
                         data_volume=data_volume,
-                        expire_timestap=expire_timestap,
+                        expire_time=expire_time,
                         note=note,
                         data_limit_reset_strategy=data_limit_reset_strategy, 
                         vless_inbounds=vless_inbounds,
                         vmess_inbounds=vmess_inbounds
                     )
-                elif create_user_response.status_code != 200:
+                elif create_user_response.status_code != 201:
                     return None
                 
-                response_schemas = marzban_schemas.UserRead(**create_user_response.json())                
+                response_schemas = marzban_schemas.UserRead(**create_user_response.json()) 
+
                 return response_schemas
         
         except Exception as e:
@@ -143,7 +149,7 @@ class MarzbanClient:
         self,
         username: str, 
         data_volume: int,
-        expire_timestap: int,
+        expire_time: int,
         note: Optional[str] = "mmd-v2rayhub-telegram-bot",
         data_limit_reset_strategy: Optional[str] = MarzbanResetStrategy.NO_RESET_STRATEGY,
         vless_inbounds: List[str] = ["VLESS WS Header NoTLS", "VLESS TCP REALITY", "VLESS TCP Header NoTLS info"],
@@ -162,12 +168,17 @@ class MarzbanClient:
                 return None
             
             data = marzban_schemas.UserCreate(
-                username=user_geted.username,
+                username=username,
                 note=note,
-                data_limit=user_geted.data_limit + data_volume,
-                expire=user_geted.expire + expire_timestap,
+                data_limit=data_volume,
+                expire=expire_time,
                 data_limit_reset_strategy=data_limit_reset_strategy,
-                proxies=marzban_schemas.Proxies(vmess=marzban_schemas.ProxyAttr(), vless=marzban_schemas.ProxyAttr()),
+                proxy_settings=marzban_schemas.ProxySettings(
+                    vmess=marzban_schemas.VmessSettings(), 
+                    vless=marzban_schemas.VlessSettings(),
+                    trojan=marzban_schemas.TrojanSettings(), 
+                    shadowsocks=marzban_schemas.ShadowsocksSettings(),
+                ),
                 inbounds=marzban_schemas.Inbounds(vless=vless_inbounds, vmess=vmess_inbounds)
             )
         
@@ -185,7 +196,7 @@ class MarzbanClient:
                     return self.create_user(
                         username=username,
                         data_volume=data_volume,
-                        expire_timestap=expire_timestap,
+                        expire_time=expire_time,
                         note=note,
                         data_limit_reset_strategy=data_limit_reset_strategy, 
                         vless_inbounds=vless_inbounds,
@@ -220,7 +231,7 @@ class MarzbanClient:
                     if not await self.get_token():
                         return None
                     return self.delete_user(username=username)
-                elif get_user_response.status_code != 200:
+                elif get_user_response.status_code != 204:
                     return False
                 
                 return True

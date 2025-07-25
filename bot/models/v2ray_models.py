@@ -27,7 +27,6 @@ class V2rayServiceModel(Base):
     service_is_deleted: Mapped[bool] = mapped_column(default=False)
     service_price: Mapped[float]
     service_sub_url: Mapped[str]
-    qrcode_sub: Mapped[bytes] = mapped_column(nullable=True, default=None)
     is_test_service: Mapped[bool] = mapped_column(default=False)
     expired_notification_number: Mapped[int] = mapped_column(default=0)
     end_volume_notification: Mapped[bool] = mapped_column(default=False)

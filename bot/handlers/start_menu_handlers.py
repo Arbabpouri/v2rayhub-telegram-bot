@@ -165,7 +165,7 @@ async def test_service(event: Message) -> None:
             create_service = await marzban.create_user(
                 username=service.service_username,
                 data_volume=service.service_volume * 1024 * 1024 * 1024, # GB to Byte
-                expire_timestap=int(service.service_expire_time.timestamp()),
+                expire_time=service.service_expire_time,
                 vless_inbounds=vless_inbounds,
                 vmess_inbounds=vmess_inbounds
             )
